@@ -1,0 +1,8 @@
+{
+  "name": "yojana-saathi",
+  "version": "0.1.0",
+  "description": "Voice-first guide to government schemes for India (hackathon prototype)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "license": "MIT"
+}

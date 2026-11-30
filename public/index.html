@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5d3b">
+  <title>Yojana Saathi · योजना साथी</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1 id="title">योजना साथी · Yojana Saathi</h1>
+      <p id="tagline"></p>
+    </header>
+    <main>
+      <section id="stage">
+        <p id="prompt" aria-live="polite"></p>
+        <p id="transcript" class="transcript" aria-live="polite"></p>
+        <p id="status" class="status" aria-live="polite"></p>
+      </section>
+      <div id="options"></div>
+      <div id="cards"></div>
+    </main>
+    <footer>
+      <button id="mic" class="mic" aria-label="Speak"><span aria-hidden="true">🎤</span></button>
+      <p class="note" id="note"></p>
+    </footer>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
