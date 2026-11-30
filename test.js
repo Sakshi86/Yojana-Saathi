@@ -83,4 +83,13 @@ assert(!o.tags.includes('farmer') && o.occ === 'labourer');
 o = open('Mahila group se judna hai');
 assert(o.state == null && o.hints.includes('lakhpati'));
 
-console.log('All tests passed (' + SCHEMES.length + ' schemes).');
+// Wispr Flow route: without a key it reports "not set" so the app keeps using browser speech.
+(async () => {
+  delete process.env.WISPR_API_KEY;
+  const { api } = require('./server');
+  let out = '';
+  const res = { writeHead() {}, end(b) { out = b; } };
+  await api('transcribe', { method: 'POST', body: { audio: 'UklGRg==' } }, res);
+  assert.strictEqual(JSON.parse(out).configured, false, 'transcribe without key');
+  console.log('All tests passed (' + SCHEMES.length + ' schemes).');
+})();
