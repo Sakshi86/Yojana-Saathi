@@ -1,5 +1,6 @@
 // Yojana Saathi front end: voice flow, parsers, error handling and results.
 // Speech uses the browser's built-in Web Speech API, so no API key is needed.
+// If the server has a Wispr Flow key (WISPR_API_KEY), listening uses Wispr Flow instead, which also works outside Chrome.
 (function () {
   'use strict';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -9,7 +10,7 @@
     { id: 'mr', name: 'मराठी', code: 'mr-IN' }, { id: 'ta', name: 'தமிழ்', code: 'ta-IN' },
   ];
   const ORDER = ['state', 'gender', 'age', 'income', 'occ', 'cat'];
-  const S = { lang: 'hi', profile: {}, tags: [], hints: [], token: 0, rate: 1, mode: 'start', results: [], shown: 3, cur: 0, micBlocked: false, noCount: {}, rec: null, schemes: [] };
+  const S = { lang: 'hi', profile: {}, tags: [], hints: [], token: 0, rate: 1, mode: 'start', results: [], shown: 3, cur: 0, micBlocked: false, noCount: {}, rec: null, schemes: [], engine: 'browser', wisprFails: 0 };
 
   // ---------- text helpers ----------
   function tr(key, vars) {
@@ -48,7 +49,106 @@
 
   // ---------- speech in ----------
   // Resolves { text, conf, reason }. reason: ok | silence | blocked | aborted | error | nomic
-  function listen() {
+  async function listen() {
+    if (S.engine === 'wispr' && !S.micBlocked && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const r = await listenWispr();
+      if (r) return r;
+      S.engine = 'browser'; // Wispr Flow is not set up: use the browser's speech recognition from now on
+    }
+    return listenBrowser();
+  }
+
+  // ---------- Wispr Flow (optional) ----------
+  // Records one answer, stops after about 1 second of quiet, and sends 16 kHz WAV audio to /api/transcribe.
+  // The server holds the API key. Returns null if Wispr Flow is not available, so the browser engine is used.
+  async function listenWispr() {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    } catch (e) {
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { S.micBlocked = true; return { text: '', conf: 1, reason: 'blocked' }; }
+      return null;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* ignore */ } }
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    let heard = false, quietMs = 0, totalMs = 0, settled = false, floor = 0, n = 0;
+    $('transcript').textContent = ''; setMic(true);
+    return new Promise((resolve) => {
+      const handle = { abort: () => stop('aborted') };
+      S.rec = handle;
+      async function stop(reason) {
+        if (settled) return; settled = true;
+        try { proc.disconnect(); src.disconnect(); } catch (e) { /* ignore */ }
+        stream.getTracks().forEach((t) => t.stop());
+        const rate = ctx.sampleRate; ctx.close().catch(() => {});
+        setMic(false); if (S.rec === handle) S.rec = null;
+        if (reason !== 'ok') return resolve({ text: '', conf: 1, reason });
+        $('transcript').textContent = tr('listening');
+        try {
+          const res = await fetch('/api/transcribe', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            // The language question is asked before a language is chosen, so let Wispr Flow detect it there.
+            body: JSON.stringify({ audio: wavBase64(chunks, rate), lang: S.mode === 'start' ? null : S.lang }),
+          });
+          const d = await res.json().catch(() => ({}));
+          if (d.configured === false) return resolve(null);
+          if (!res.ok) throw new Error(d.error || res.status);
+          S.wisprFails = 0;
+          $('transcript').textContent = d.text || '';
+          resolve({ text: d.text || '', conf: 1, reason: d.text ? 'ok' : 'silence' });
+        } catch (e) {
+          $('transcript').textContent = '';
+          // Two failures in a row (service down, network): switch to the browser's speech recognition.
+          if (++S.wisprFails >= 2) S.engine = 'browser';
+          resolve({ text: '', conf: 1, reason: 'error' });
+        }
+      }
+      proc.onaudioprocess = (e) => {
+        if (settled) return;
+        const d = e.inputBuffer.getChannelData(0);
+        chunks.push(new Float32Array(d));
+        let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+        const rms = Math.sqrt(sum / d.length), ms = (d.length / ctx.sampleRate) * 1000;
+        totalMs += ms; n++;
+        if (n <= 3) { floor = Math.max(floor, rms); return; } // first ~0.25 s: measure background noise
+        const loud = rms > Math.max(0.015, floor * 2.5);
+        if (loud) { heard = true; quietMs = 0; } else quietMs += ms;
+        if (heard && quietMs > 1100) stop('ok');            // finished speaking
+        else if (!heard && totalMs > 8000) stop('silence'); // 8 seconds of silence
+        else if (totalMs > 15000) stop(heard ? 'ok' : 'silence');
+      };
+      src.connect(proc); proc.connect(ctx.destination);
+    });
+  }
+  // Float32 chunks at the microphone's rate -> 16 kHz 16-bit mono WAV, base64-encoded (what Wispr Flow expects).
+  function wavBase64(chunks, rate) {
+    let len = 0; chunks.forEach((c) => { len += c.length; });
+    const all = new Float32Array(len); let off = 0;
+    chunks.forEach((c) => { all.set(c, off); off += c.length; });
+    const ratio = rate / 16000, outLen = Math.floor(len / ratio);
+    const buf = new ArrayBuffer(44 + outLen * 2), v = new DataView(buf);
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + outLen * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, outLen * 2, true);
+    for (let i = 0; i < outLen; i++) {
+      // Average the samples that fall into this output sample (simple low-pass while downsampling).
+      const a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio));
+      let sum = 0; for (let j = a; j < b; j++) sum += all[j];
+      const x = Math.max(-1, Math.min(1, b > a ? sum / (b - a) : 0));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    const bytes = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  function listenBrowser() {
     return new Promise((resolve) => {
       if (!SR || S.micBlocked) return resolve({ text: '', conf: 1, reason: S.micBlocked ? 'blocked' : 'nomic' });
       const rec = new SR();
@@ -313,7 +413,7 @@
   function startScreen() {
     newToken(); S.mode = 'start'; $('cards').innerHTML = ''; $('transcript').textContent = ''; setStatus('');
     S.lang = 'hi'; $('title').textContent = 'योजना साथी · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer');
-    if (!SR) $('note').textContent = tr('nomic') + ' ' + tr('disclaimer');
+    if (!SR && S.engine !== 'wispr') $('note').textContent = tr('nomic') + ' ' + tr('disclaimer');
     setPrompt('भाषा चुनें · Choose your language');
     opts([btn('🎤 ' + I18N.hi.start + ' · Start', startVoice, 'primary wide')].concat(LANGS.map((l) => btn(l.name, () => setLang(l.id)))));
   }
@@ -328,5 +428,12 @@
   });
 
   fetch('/api/schemes').then((r) => r.json()).then((d) => { S.schemes = d.schemes || []; }).catch(() => {});
+  // Use Wispr Flow for listening when the server has a key for it.
+  fetch('/api/meta').then((r) => r.json()).then((d) => {
+    if (d.features && d.features.wisprFlow && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      S.engine = 'wispr';
+      if (S.mode === 'start') $('note').textContent = tr('disclaimer');
+    }
+  }).catch(() => {});
   startScreen();
 })();

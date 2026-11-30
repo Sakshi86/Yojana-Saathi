@@ -17,10 +17,16 @@ Without Docker: `node server.js` (Node 18+, no npm install needed). Tests: `node
 
 The app also runs on Vercel with no settings to change: `public/` is served as the website and the files in `api/` are serverless functions that call the same code as `server.js`. Import the GitHub repo at vercel.com/new and click Deploy. Every push to `main` updates the live site.
 
+## Wispr Flow voice input (optional)
+
+Set `WISPR_API_KEY` (in Vercel: Project → Settings → Environment Variables, then redeploy) and the app listens with [Wispr Flow](https://wisprflow.ai) instead of the browser's speech recognition. The browser records each answer as 16 kHz audio and sends it to `/api/transcribe`, which forwards it to Wispr Flow with the chosen language and a list of scheme and state names. The key stays on the server. Voice then also works in browsers without Chrome's speech recognition, such as Firefox.
+
+Without the key, or if Wispr Flow fails twice in a row, the app falls back to the browser's speech recognition. Wispr Flow API keys need approval: email enterprise@wisprflow.ai, then create a key at platform.wisprflow.ai.
+
 ## How it works
 
 - `public/` is the mobile-first voice app. It uses the browser Web Speech API for listening and speaking.
-- `server.js` is a small Node server with `/api/match` (eligibility matching) and `/api/schemes`.
+- `server.js` is a small Node server with `/api/match` (eligibility matching), `/api/schemes` and `/api/transcribe` (Wispr Flow, optional).
 - `public/parse.js` turns spoken answers into values (state, age, income, and so on). It is shared by the browser and the tests.
 - `data/schemes.js` holds 40 sample central and state schemes. `match.js` filters by state, age, gender, income, occupation, category and topic.
 
@@ -38,5 +44,5 @@ Noise or low confidence: asks to speak closer, retries twice, then shows tap but
 - Scheme names and details appear in English and Hindi. Marathi and Tamil have spoken prompts and buttons; scheme text falls back to Hindi (Marathi) or English (Tamil).
 - Voice input uses Chrome's built-in speech recognition, which sends the audio to Google to turn it into text. The app itself keeps nothing.
 - The microphone only works on `localhost` or an `https://` address. To try it on a phone, deploy it with HTTPS (for example Render, Railway or Vercel) rather than opening your laptop's local IP.
-- The WhatsApp agent and cloud speech (Sarvam/Bhashini) are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
+- Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
 - No Aadhaar or phone numbers are collected. Nothing is stored.
