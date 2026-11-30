@@ -17,6 +17,7 @@ Without Docker: `node server.js` (Node 18+, no npm install needed). Tests: `node
 
 - `public/` is the mobile-first voice app. It uses the browser Web Speech API for listening and speaking.
 - `server.js` is a small Node server with `/api/match` (eligibility matching) and `/api/schemes`.
+- `public/parse.js` turns spoken answers into values (state, age, income, and so on). It is shared by the browser and the tests.
 - `data/schemes.js` holds 40 sample central and state schemes. `match.js` filters by state, age, gender, income, occupation, category and topic.
 
 ## Voice flow
@@ -30,6 +31,8 @@ Noise or low confidence: asks to speak closer, retries twice, then shows tap but
 ## Notes
 
 - Scheme data is a simplified sample. Always confirm at the local office or on myScheme.gov.in.
-- Scheme names and details appear in English and Hindi. Marathi and Tamil have spoken prompts; scheme text falls back to Hindi or English.
+- Scheme names and details appear in English and Hindi. Marathi and Tamil have spoken prompts and buttons; scheme text falls back to Hindi (Marathi) or English (Tamil).
+- Voice input uses Chrome's built-in speech recognition, which sends the audio to Google to turn it into text. The app itself keeps nothing.
+- The microphone only works on `localhost` or an `https://` address. To try it on a phone, deploy it with HTTPS (for example Render, Railway or Vercel) rather than opening your laptop's local IP.
 - The WhatsApp agent and cloud speech (Sarvam/Bhashini) are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
 - No Aadhaar or phone numbers are collected. Nothing is stored.

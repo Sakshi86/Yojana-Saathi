@@ -93,7 +93,7 @@ const SCHEMES = [
   S('standup', ['Stand-Up India', 'स्टैंड-अप इंडिया'], ['Loan of ₹10 lakh to ₹1 crore to start a business, for women and SC/ST entrepreneurs.', 'महिलाओं और एससी/एसटी उद्यमियों को नया व्यवसाय शुरू करने के लिए ₹10 लाख से ₹1 करोड़ तक का कर्ज़।'],
     { gender: 'F', cat: ['SC', 'ST'], or: true, min: 18, occ: ['business', 'homemaker', 'other'], docs: ['aadhaar', 'bank', 'caste', 'photo'], apply: 'bank', value: 30000, tags: ['business'] }),
   S('lakhpati', ['Lakhpati Didi / Self-Help Group', 'लखपति दीदी / स्वयं सहायता समूह'], ["Join a women's self-help group for training and low-cost loans.", 'महिला स्वयं सहायता समूह से जुड़कर प्रशिक्षण और सस्ता कर्ज़।'],
-    { gender: 'F', min: 18, max: 60, docs: ['aadhaar', 'bank'], apply: 'block', value: 10000, tags: ['business', 'women'], syn: ['self help group', 'shg', 'mahila samooh'] }),
+    { gender: 'F', min: 18, max: 60, docs: ['aadhaar', 'bank'], apply: 'block', value: 10000, tags: ['business', 'women'], syn: ['self help group', 'shg', 'mahila samooh', 'mahila samuh', 'mahila group', 'samuh', 'स्वयं सहायता', 'समूह'] }),
   S('vishwakarma', ['PM Vishwakarma', 'पीएम विश्वकर्मा'], ['Training, ₹15,000 for tools, and loans for traditional artisans.', 'पारंपरिक कारीगरों को प्रशिक्षण, औज़ारों के लिए ₹15,000 और कर्ज़।'],
     { min: 18, occ: ['labourer', 'business'], docs: ['aadhaar', 'bank', 'mobile'], apply: 'csc', value: 15000, tags: ['business', 'worker'] }),
   S('pmkvy', ['PM Kaushal Vikas Yojana', 'पीएम कौशल विकास योजना'], ['Free skill training with a certificate.', 'प्रमाणपत्र के साथ मुफ़्त कौशल प्रशिक्षण।'],

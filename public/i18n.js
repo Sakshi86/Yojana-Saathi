@@ -1,5 +1,5 @@
-// Interface text. English and Hindi are complete. Marathi and Tamil cover the spoken prompts;
-// anything missing falls back (Marathi -> Hindi -> English, Tamil -> English).
+// Interface text. English and Hindi are complete. Marathi and Tamil cover the spoken prompts and buttons;
+// scheme names and details fall back (Marathi -> Hindi -> English, Tamil -> English).
 const I18N = {
   en: {
     title: 'Yojana Saathi', tagline: 'Find government schemes you qualify for, in your own language',
@@ -73,6 +73,20 @@ const I18N = {
     confirm: 'कृपया तुमच्या जवळच्या कार्यालयात खात्री करा.',
     nomatch: 'मला योग्य योजना सापडली नाही. कृपया जवळच्या सामान्य सेवा केंद्रात जा.',
     anything: 'आणखी काही मदत हवी आहे का?', bye: 'धन्यवाद. काळजी घ्या.',
+    tagline: 'तुमच्या भाषेत जाणून घ्या कोणत्या सरकारी योजना तुमच्यासाठी आहेत', openhint: 'किंवा तुम्हाला लागू असेल ते दाबा:',
+    woman: 'महिला', man: 'पुरुष', other: 'इतर', ok: 'ठीक आहे', skip: 'वगळा', cont: 'पुढे जा',
+    next: 'पुढील', repeat: 'पुन्हा', slower: 'हळू', language: 'भाषा बदला',
+    wa: 'व्हॉट्सॲपवर पाठवा', sms: 'एसएमएस पाठवा', again: 'पुन्हा सुरू करा', more: 'आणखी दाखवा',
+    micoff: 'माइक बंद आहे. कृपया उत्तरे दाबा.', nomic: 'आवाजासाठी Chrome लागेल. तुम्ही दाबूनही उत्तर देऊ शकता.',
+    inc0: '1 लाखापेक्षा कमी', inc1: '1 ते 3 लाख', inc2: '3 लाखापेक्षा जास्त',
+    occ_farmer: 'शेतकरी', occ_labourer: 'रोजंदारी कामगार', occ_business: 'दुकान किंवा छोटा व्यवसाय',
+    occ_homemaker: 'गृहिणी', occ_student: 'विद्यार्थी', occ_other: 'इतर',
+    tag_widow: 'विधवा', tag_farmer: 'शेतकरी', tag_senior: 'ज्येष्ठ नागरिक', tag_pregnant: 'गरोदर किंवा नवी आई',
+    tag_girl: 'मुलगी', tag_child: 'मुले', tag_student: 'विद्यार्थी', tag_business: 'व्यवसाय किंवा कर्ज',
+    tag_disabled: 'दिव्यांग', tag_worker: 'रोजंदारी कामगार',
+    disclaimer: 'नमुना माहिती. नेहमी जवळच्या कार्यालयात किंवा myScheme.gov.in वर खात्री करा.',
+    neterr: 'नेटवर्कची अडचण. कृपया पुन्हा प्रयत्न करा.', sharehead: 'तुम्हाला मिळू शकणाऱ्या योजना',
+    docs: 'कागदपत्रे', apply: 'कुठे अर्ज करायचा',
   },
   ta: {
     title: 'யோஜனா சாத்தி', start: 'தொடங்க தொடவும்', choose: 'நீங்கள் எந்த மொழி பேசுகிறீர்கள்?',
@@ -86,13 +100,27 @@ const I18N = {
     confirm: 'தயவுசெய்து அருகிலுள்ள அலுவலகத்தில் உறுதி செய்யுங்கள்.',
     nomatch: 'பொருத்தமான திட்டம் கிடைக்கவில்லை. அருகிலுள்ள பொது சேவை மையத்திற்குச் செல்லுங்கள்.',
     anything: 'வேறு உதவி வேண்டுமா?', bye: 'நன்றி. பாதுகாப்பாக இருங்கள்.',
+    tagline: 'உங்கள் மொழியில் உங்களுக்கான அரசுத் திட்டங்களைக் கண்டறியுங்கள்', openhint: 'அல்லது உங்களுக்குப் பொருந்துவதைத் தொடுங்கள்:',
+    woman: 'பெண்', man: 'ஆண்', other: 'மற்றவர்', ok: 'சரி', skip: 'தவிர்', cont: 'தொடரவும்',
+    next: 'அடுத்து', repeat: 'மீண்டும்', slower: 'மெதுவாக', language: 'மொழியை மாற்று',
+    wa: 'வாட்ஸ்அப்பில் பகிர்', sms: 'எஸ்எம்எஸ் அனுப்பு', again: 'மீண்டும் தொடங்கு', more: 'மேலும் காட்டு',
+    micoff: 'மைக் அணைக்கப்பட்டுள்ளது. பதில்களைத் தொடுங்கள்.', nomic: 'குரல் உள்ளீட்டுக்கு Chrome தேவை. நீங்கள் தொட்டும் பதில் சொல்லலாம்.',
+    inc0: '1 லட்சத்துக்குக் குறைவு', inc1: '1 முதல் 3 லட்சம்', inc2: '3 லட்சத்துக்கு மேல்',
+    occ_farmer: 'விவசாயி', occ_labourer: 'தினக்கூலி தொழிலாளி', occ_business: 'கடை அல்லது சிறு தொழில்',
+    occ_homemaker: 'இல்லத்தரசி', occ_student: 'மாணவர்', occ_other: 'மற்றவை',
+    tag_widow: 'விதவை', tag_farmer: 'விவசாயி', tag_senior: 'மூத்த குடிமக்கள்', tag_pregnant: 'கர்ப்பிணி அல்லது புதிய தாய்',
+    tag_girl: 'பெண் குழந்தை', tag_child: 'குழந்தைகள்', tag_student: 'மாணவர்', tag_business: 'தொழில் அல்லது கடன்',
+    tag_disabled: 'மாற்றுத்திறனாளி', tag_worker: 'தினக்கூலி தொழிலாளி',
+    disclaimer: 'மாதிரித் தரவு. எப்போதும் அருகிலுள்ள அலுவலகத்திலோ myScheme.gov.in இலோ உறுதி செய்யுங்கள்.',
+    neterr: 'இணையப் பிரச்சினை. மீண்டும் முயற்சிக்கவும்.', sharehead: 'நீங்கள் தகுதி பெறக்கூடிய திட்டங்கள்',
+    docs: 'ஆவணங்கள்', apply: 'எங்கே விண்ணப்பிக்க வேண்டும்',
   },
 };
 
 const STATES = [
   { id: 'bihar', en: 'Bihar', hi: 'बिहार', alt: ['bihari'] },
-  { id: 'uttar pradesh', en: 'Uttar Pradesh', hi: 'उत्तर प्रदेश', alt: ['up ', 'u p '] },
-  { id: 'madhya pradesh', en: 'Madhya Pradesh', hi: 'मध्य प्रदेश', alt: ['mp '] },
+  { id: 'uttar pradesh', en: 'Uttar Pradesh', hi: 'उत्तर प्रदेश', alt: ['up', 'u p'] },
+  { id: 'madhya pradesh', en: 'Madhya Pradesh', hi: 'मध्य प्रदेश', alt: ['mp', 'm p'] },
   { id: 'maharashtra', en: 'Maharashtra', hi: 'महाराष्ट्र', alt: ['महाराष्ट्'] },
   { id: 'tamil nadu', en: 'Tamil Nadu', hi: 'तमिलनाडु', alt: ['tamilnadu', 'தமிழ்நாடு'] },
   { id: 'west bengal', en: 'West Bengal', hi: 'पश्चिम बंगाल', alt: ['bengal', 'বাংলা'] },
@@ -126,3 +154,5 @@ const TAG_WORDS = {
   disabled: ['viklang', 'divyang', 'disabled', 'handicap', 'दिव्यांग', 'विकलांग', 'अपंग', 'மாற்றுத்திறன்'],
   worker: ['mazdoor', 'majdoor', 'labour', 'worker', 'मज़दूर', 'मजदूर', 'कामगार', 'தொழிலாளி'],
 };
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { I18N, STATES, TAG_WORDS };
