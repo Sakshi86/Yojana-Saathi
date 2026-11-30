@@ -32,4 +32,55 @@ assert(!r.includes('sukanya'), 'gated scheme hidden');
 r = ids({ state: 'uttar pradesh', gender: 'F', age: 30, incomeMin: 0, occ: 'homemaker', cat: 'skip', tags: ['girl'] });
 assert(r.includes('sukanya') && r.includes('kanya-sumangala'), 'gated schemes shown');
 
+// Picking "Student" as work is enough to see scholarships (bug: they only showed if said at the start).
+r = ids({ state: 'tamil nadu', gender: 'F', age: 18, incomeMin: 0, occ: 'student', cat: 'SC', tags: [] });
+['prematric', 'postmatric', 'pudhumai'].forEach((id) => assert(r.includes(id), id + ' expected for an SC student'));
+
+// Bad input to the API should not crash the matcher.
+assert.doesNotThrow(() => matchSchemes(null, SCHEMES));
+assert.doesNotThrow(() => matchSchemes({ tags: 5, hints: 'x' }, SCHEMES));
+assert(!ids({ age: 'abc', state: 'bihar' }).includes(undefined));
+
+// ---------- voice parsers ----------
+const P = require('./public/parse');
+const eq = (fn, input, want, ...rest) => {
+  const got = P[fn](input, ...rest);
+  assert.deepStrictEqual(got, want, `${fn}(${JSON.stringify(input)}) gave ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+};
+
+// Income: amounts in rupees, lakh or thousand, in English and Hindi.
+[['50000', 0], ['fifty thousand', 0], ['80,000 rupees', 0], ['less than 1 lakh', 0], ['more than 1 lakh', 100000],
+ ['2 lakh', 100000], ['1 to 3 lakh', 100000], ['5 lakh', 300000], ['ek se teen lakh', 100000], ['ek lakh se kam', 0],
+ ['teen lakh se zyada', 300000], ['दो लाख', 100000], ['ढाई लाख', 100000], ['मेरी कमाई दो लाख है', 100000],
+ ['government job 4 lakh', 300000]].forEach(([t, v]) => eq('parseIncome', t, v));
+
+// Age: Hindi digits and words; money or counts are not ages.
+[['45', 45], ['forty five', 45], ['४५', 45], ['pachas saal', 50], ['one hundred', 100], ['meri umar 60 hai', 60],
+ ['2 bachche hain, 35 saal', 35]].forEach(([t, v]) => eq('parseAge', t, v));
+
+// State: whole words only ("group", "pickup", "camp" are not UP or MP).
+[['UP', 'uttar pradesh'], ['main up se hoon', 'uttar pradesh'], ['I am in a self help group', null], ['camp', null],
+ ['pickup driver from Bihar', 'bihar'], ['बिहार से', 'bihar'], ['तमिलनाडु', 'tamil nadu']].forEach(([t, v]) => eq('parseState', t, v));
+
+// Gender: "mother" is a woman, "brother" is not "other".
+[['I am a mother', 'F'], ['brother', null], ['female', 'F'], ['male', 'M'], ['main purush hoon', 'M']].forEach(([t, v]) => eq('parseGender', t, v));
+
+// Work, category, yes/no and commands.
+[['unemployed', 'other'], ['driver', 'labourer'], ['I work in a workshop', null], ['घर का काम करती हूँ', 'homemaker']].forEach(([t, v]) => eq('parseOcc', t, v));
+[['I dont know', 'skip'], ['नहीं पता', 'skip'], ['st', 'ST'], ['Muslim', 'Minority']].forEach(([t, v]) => eq('parseCat', t, v));
+[['bilkul', true], ['theek hai', true], ['haan nahi', false], ['हाँ', true]].forEach(([t, v]) => eq('parseYN', t, v));
+[['yes start again', 'restart'], ['how do I apply', 'apply'], ['band karo', 'stop'], ['agla', 'next']].forEach(([t, v]) => eq('parseCommand', t, v));
+
+// First free answer: right age, negation respected, scheme names spotted.
+const open = (t) => P.extractOpen(t, SCHEMES);
+let o = open('Main Bihar se hoon, vidhwa hoon, 45 saal');
+assert(o.state === 'bihar' && o.age === 45 && o.gender === 'F' && o.tags.includes('widow'));
+assert.strictEqual(open('I have 2 children and I am 35').age, 35);
+assert.strictEqual(open('I need a 5 lakh loan for my shop').age, null);
+assert.strictEqual(open('scholarship nahi, bas madad'), null);
+o = open('I am not a farmer, I am a labourer');
+assert(!o.tags.includes('farmer') && o.occ === 'labourer');
+o = open('Mahila group se judna hai');
+assert(o.state == null && o.hints.includes('lakhpati'));
+
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');

@@ -3,9 +3,17 @@
 // incomeMin is the lower end of the family income range the user chose (0, 100000 or 300000).
 // A scheme is shown if the user MAY qualify, so we compare the lower end with the scheme limit.
 
+// Answers to the step-by-step questions also count as topics, so a person who picks "Student"
+// as their work sees scholarships even if they did not say "scholarship" at the start.
+const OCC_TAGS = { student: 'student', farmer: 'farmer', labourer: 'worker', business: 'business' };
+
 function matchSchemes(profile, schemes) {
-  const tags = profile.tags || [];
-  const hints = profile.hints || [];
+  profile = profile && typeof profile === 'object' ? profile : {};
+  const tags = Array.isArray(profile.tags) ? profile.tags.filter((t) => typeof t === 'string') : [];
+  if (OCC_TAGS[profile.occ] && !tags.includes(OCC_TAGS[profile.occ])) tags.push(OCC_TAGS[profile.occ]);
+  if (typeof profile.age === 'number' && profile.age >= 60 && !tags.includes('senior')) tags.push('senior');
+  const hints = Array.isArray(profile.hints) ? profile.hints : [];
+  if (typeof profile.age !== 'number' || profile.age < 0 || profile.age > 120) profile = { ...profile, age: null };
   const out = [];
 
   for (const s of schemes) {

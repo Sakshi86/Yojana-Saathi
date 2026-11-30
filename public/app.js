@@ -89,104 +89,17 @@
     return S.token;
   }
 
-  // ---------- parsers (spoken text -> value, or null) ----------
-  const has = (s, list) => list.some((w) => s.includes(w));
-  const NUM = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-  function parseState(t) {
-    const s = ' ' + t.toLowerCase() + ' ';
-    const hit = STATES.find((st) => s.includes(st.en.toLowerCase()) || s.includes(st.hi) || st.alt.some((a) => s.includes(a)));
-    return hit ? hit.id : null;
-  }
-  function parseGender(t) {
-    const s = t.toLowerCase();
-    if (/woman|women|female|mahila|aurat|ladki|महिला|औरत|स्त्री|பெண்/.test(s)) return 'F';
-    if (/\bman\b|\bmale\b|purush|aadmi|पुरुष|आदमी|ஆண்/.test(s)) return 'M';
-    if (/other|अन्य/.test(s)) return 'O';
-    return null;
-  }
-  function parseAge(t) {
-    const s = t.toLowerCase();
-    const m = s.match(/\d{1,3}/);
-    if (m) { const n = parseInt(m[0], 10); return n >= 1 && n <= 110 ? n : null; }
-    let total = 0, found = false;
-    for (const w of s.split(/[\s-]+/)) { if (NUM[w] !== undefined) { total += NUM[w]; found = true; } }
-    return found && total >= 1 && total <= 110 ? total : null;
-  }
-  function parseIncome(t) {
-    const s = t.toLowerCase();
-    if (/1\s*(to|-|se)\s*3|ek se teen|एक से तीन|1 से 3|between/.test(s)) return 100000;
-    if (/less|under|below|kam|कम/.test(s)) return 0;
-    if (/more|above|over|zyada|jyada|ज़्यादा|ज्यादा/.test(s)) return 300000;
-    const m = s.match(/(\d+(\.\d+)?)/);
-    if (m) { const n = parseFloat(m[1]); return n <= 1 ? 0 : n <= 3 ? 100000 : 300000; }
-    return null;
-  }
-  function parseOcc(t) {
-    const s = t.toLowerCase();
-    if (has(s, ['farmer', 'kisan', 'kheti', 'किसान', 'खेती', 'शेतकरी', 'விவசாய'])) return 'farmer';
-    if (has(s, ['labour', 'mazdoor', 'majdoor', 'daily', 'दिहाड़ी', 'मज़दूर', 'मजदूर', 'कामगार', 'தொழிலாளி'])) return 'labourer';
-    if (has(s, ['shop', 'business', 'dukan', 'vendor', 'thela', 'दुकान', 'व्यवसाय', 'व्यापार', 'தொழில்'])) return 'business';
-    if (has(s, ['home', 'housewife', 'ghar', 'gharelu', 'गृहिणी', 'घर', 'இல்லத்தரசி'])) return 'homemaker';
-    if (has(s, ['student', 'padhai', 'vidyarthi', 'छात्र', 'विद्यार्थी', 'மாணவ'])) return 'student';
-    if (has(s, ['other', 'koi nahi', 'अन्य'])) return 'other';
-    return null;
-  }
-  function parseCat(t) {
-    const s = ' ' + t.toLowerCase() + ' ';
-    if (/\bsc\b|scheduled caste|dalit|अनुसूचित जाति/.test(s)) return 'SC';
-    if (/\bst\b|tribal|adivasi|आदिवासी|अनुसूचित जनजाति/.test(s)) return 'ST';
-    if (/obc|पिछड़ा|पिछडा/.test(s)) return 'OBC';
-    if (/general|jenral|सामान्य/.test(s)) return 'General';
-    if (/minority|muslim|christian|sikh|अल्पसंख्यक/.test(s)) return 'Minority';
-    if (/skip|nahi|nahin|no|छोड़|नहीं/.test(s)) return 'skip';
-    return null;
-  }
-  function parseYN(t) {
-    const s = ' ' + t.toLowerCase() + ' ';
-    if (/ no | nahi | nahin | nope |नहीं|नही|नाही|இல்லை/.test(s)) return false;
-    if (/ yes | yeah | haan | han | ha | ji | ok | okay | sahi | right | correct | ho | hoy |हाँ|हां|जी|सही|होय|ஆம்/.test(s)) return true;
-    return null;
-  }
-  function parseLang(t) {
-    const s = t.toLowerCase();
-    if (/hindi|हिन्दी|हिंदी|ஹிந்தி/.test(s)) return 'hi';
-    if (/english|अंग्रेज़ी|अंग्रेजी|इंग्लिश|ஆங்கிலம்/.test(s)) return 'en';
-    if (/marathi|मराठी|மராத்தி/.test(s)) return 'mr';
-    if (/tamil|तमिल|தமிழ்/.test(s)) return 'ta';
-    return null;
-  }
-  function parseCommand(t) {
-    const s = ' ' + t.toLowerCase() + ' ';
-    if (/repeat|again|dobara|phir se|दोबारा|फिर से|पुन्हा|மீண்டும்/.test(s)) return 'repeat';
-    if (/slow|dheere|dhire|धीरे|हळू|மெதுவாக/.test(s)) return 'slow';
-    if (/next|agla|aage|अगला|आगे|पुढे|அடுத்து/.test(s)) return 'next';
-    if (/apply|how|kaise|कैसे|आवेदन|अर्ज|விண்ணப்ப/.test(s)) return 'apply';
-    if (/language|bhasha|भाषा|மொழி/.test(s)) return 'lang';
-    const yn = parseYN(t);
-    return yn === true ? 'yes' : yn === false ? 'no' : null;
-  }
-  // The first answer is free speech, e.g. "Main Bihar se hoon, vidhwa hoon, 45 saal" (mixed languages).
-  function extractOpen(text) {
-    const s = text.toLowerCase();
-    const tags = Object.keys(TAG_WORDS).filter((k) => has(s, TAG_WORDS[k]));
-    if (tags.includes('girl') && !tags.includes('child')) tags.push('child');
-    const hints = S.schemes.filter((x) => (x.syn || []).some((w) => s.includes(w))).map((x) => x.id);
-    const out = { tags, hints, state: parseState(text), age: /\d/.test(s) ? parseAge(text) : null };
-    if (tags.includes('widow') || tags.includes('pregnant')) out.gender = 'F';
-    if (tags.includes('farmer')) out.occ = 'farmer';
-    else if (tags.includes('worker')) out.occ = 'labourer';
-    else if (tags.includes('business')) out.occ = 'business';
-    else if (tags.includes('student')) out.occ = 'student';
-    const any = tags.length || hints.length || out.state || out.age;
-    return any ? out : null;
-  }
+  // ---------- parsers ----------
+  // Spoken text -> answer. The parsers live in parse.js so they can be tested with `node test.js`.
+  const { parseState, parseGender, parseAge, parseIncome, parseOcc, parseCat, parseYN, parseLang, parseCommand } = window.Parse;
+  const extractOpen = (t) => window.Parse.extractOpen(t, S.schemes);
 
   // ---------- steps ----------
   const STEPS = {
     open: { prompt: 'open', parse: extractOpen, label: (v) => [...v.tags.map((t) => tr('tag_' + t)), v.state ? stateName(v.state) : '', v.age ? String(v.age) : ''].filter(Boolean).join(', ') || '...' },
     state: { prompt: 'state', parse: parseState, label: stateName },
     gender: { prompt: 'gender', parse: parseGender, label: (v) => tr(v === 'F' ? 'woman' : v === 'M' ? 'man' : 'other') },
-    age: { prompt: 'age', parse: parseAge, label: String },
+    age: { prompt: 'age', parse: (t) => parseAge(t, false), label: String },
     income: { prompt: 'income', parse: parseIncome, label: (v) => tr('inc' + (v === 0 ? 0 : v === 100000 ? 1 : 2)) },
     occ: { prompt: 'occ', parse: parseOcc, label: (v) => tr('occ_' + v) },
     cat: { prompt: 'cat', parse: parseCat, label: (v) => (v === 'skip' ? tr('skip') : v) },
@@ -272,10 +185,13 @@
     if (tok === S.token) { highlightTap(); await say(tr('tap')); } // fall back to tap buttons
   }
   async function confirmAnswer(key, v, tok) {
-    S.mode = 'confirm';
+    S.mode = 'confirm'; S.pending = { key, v };
     const q = tr('said', { x: STEPS[key].label(v) }); setPrompt(q);
     opts([btn(tr('yes'), () => accept(key, v), 'primary'), btn(tr('no'), () => reject(key))]);
     await speak(q); if (tok !== S.token) return;
+    return listenConfirm(key, v, tok);
+  }
+  async function listenConfirm(key, v, tok) {
     const r = await listen(); if (tok !== S.token) return;
     const yn = r.text ? parseYN(r.text) : null;
     if (yn === true) return accept(key, v);
@@ -359,6 +275,8 @@
       if (c === 'next') return S.cur + 1 < S.results.length ? readCard(S.cur + 1, tok) : finish(tok);
       if (c === 'apply') { await speak(`${tr('goto')}: ${pick(S.results[S.cur].apply)}`); if (tok !== S.token) return; continue; }
       if (c === 'lang') return startScreen();
+      if (c === 'restart') return restart();
+      if (c === 'stop') return say(tr('bye'));
       misses++;
     }
   }
@@ -366,9 +284,9 @@
     await say(tr('anything')); if (tok !== S.token) return;
     const r = await listen(); if (tok !== S.token) return;
     const c = r.text ? parseCommand(r.text) : null;
-    if (c === 'yes') return restart();
+    if (c === 'yes' || c === 'restart') return restart();
     if (c === 'repeat') return readCard(S.cur, tok);
-    if (c === 'no') return say(tr('bye'));
+    if (c === 'no' || c === 'stop') return say(tr('bye'));
     highlightTap();
   }
   function share(kind) {
@@ -379,7 +297,7 @@
 
   // ---------- start screen ----------
   function restart() { S.profile = {}; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
-  function setLang(id) { newToken(); S.lang = id; document.documentElement.lang = id; $('title').textContent = tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
+  function setLang(id) { newToken(); S.lang = id; document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
   async function startVoice() {
     const tok = newToken();
     for (const id of ['hi', 'mr', 'ta', 'en']) {
@@ -406,7 +324,7 @@
     if (S.mode === 'start') return startVoice();
     if (STEPS[S.mode]) return listenForStep(S.mode, tok);
     if (S.mode === 'results') return commandLoop(tok);
-    if (S.mode === 'confirm') return setStatus(tr('tap'));
+    if (S.mode === 'confirm' && S.pending) return listenConfirm(S.pending.key, S.pending.v, tok);
   });
 
   fetch('/api/schemes').then((r) => r.json()).then((d) => { S.schemes = d.schemes || []; }).catch(() => {});
