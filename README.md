@@ -13,6 +13,10 @@ Open http://localhost:3000 (use Chrome for voice input). No secret keys are need
 
 Without Docker: `node server.js` (Node 18+, no npm install needed). Tests: `node test.js`.
 
+## Live on Vercel
+
+The app also runs on Vercel with no settings to change: `public/` is served as the website and the files in `api/` are serverless functions that call the same code as `server.js`. Import the GitHub repo at vercel.com/new and click Deploy. Every push to `main` updates the live site.
+
 ## How it works
 
 - `public/` is the mobile-first voice app. It uses the browser Web Speech API for listening and speaking.

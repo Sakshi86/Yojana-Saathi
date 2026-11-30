@@ -20,6 +20,10 @@ function sendJson(res, code, obj) {
 }
 
 function readBody(req) {
+  // On Vercel the body is already read and parsed into req.body.
+  if (req.body !== undefined) {
+    return Promise.resolve(typeof req.body === 'string' ? (req.body ? JSON.parse(req.body) : {}) : (req.body == null ? {} : req.body));
+  }
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
@@ -40,38 +44,56 @@ function serveStatic(req, res) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+// The API routes. Used by the local server below and by the Vercel functions in api/.
+// route: 'health' | 'meta' | 'match' | 'schemes' | 'whatsapp'. Returns false if the route/method is not known.
+async function api(route, req, res) {
   try {
-    if (req.method === 'GET' && req.url === '/health') return sendJson(res, 200, { ok: true });
+    if (route === 'health' && req.method === 'GET') return sendJson(res, 200, { ok: true }), true;
 
-    if (req.method === 'GET' && req.url === '/api/meta') {
+    if (route === 'meta' && req.method === 'GET') {
       return sendJson(res, 200, {
         schemeCount: SCHEMES.length,
         // Keys for optional features. The app still works when these are not set.
         features: { whatsappAgent: !!process.env.TWILIO_AUTH_TOKEN, cloudSpeech: !!process.env.SARVAM_API_KEY },
-      });
+      }), true;
     }
 
-    if (req.method === 'POST' && req.url === '/api/match') {
+    if (route === 'match' && req.method === 'POST') {
       const profile = await readBody(req);
       const results = matchSchemes(profile, SCHEMES).slice(0, 8).map((s) => ({
         id: s.id, name: s.name, benefit: s.benefit, deadline: s.deadline,
         docs: (s.docs || []).map((d) => DOCS[d]),
         apply: APPLY[s.apply],
       }));
-      return sendJson(res, 200, { count: results.length, results });
+      return sendJson(res, 200, { count: results.length, results }), true;
     }
 
-    if (req.method === 'GET' && req.url === '/api/schemes') {
-      return sendJson(res, 200, { count: SCHEMES.length, schemes: SCHEMES });
+    if (route === 'schemes' && req.method === 'GET') {
+      return sendJson(res, 200, { count: SCHEMES.length, schemes: SCHEMES }), true;
     }
 
-    if (req.method === 'POST' && req.url === '/api/whatsapp') {
+    if (route === 'whatsapp' && req.method === 'POST') {
       // Placeholder for the WhatsApp agent (Twilio webhook). Needs keys, so it reports "not set".
-      if (!process.env.TWILIO_AUTH_TOKEN) return sendJson(res, 200, { configured: false, message: 'Key not set: add TWILIO_AUTH_TOKEN to enable the WhatsApp agent.' });
-      return sendJson(res, 501, { configured: true, message: 'WhatsApp agent is planned for the full build.' });
+      if (!process.env.TWILIO_AUTH_TOKEN) return sendJson(res, 200, { configured: false, message: 'Key not set: add TWILIO_AUTH_TOKEN to enable the WhatsApp agent.' }), true;
+      return sendJson(res, 501, { configured: true, message: 'WhatsApp agent is planned for the full build.' }), true;
     }
+    return false;
+  } catch (e) {
+    sendJson(res, 400, { error: 'Bad request' });
+    return true;
+  }
+}
 
+// Vercel function helper: run one route, or answer 405 for the wrong method.
+const route = (name) => async (req, res) => {
+  if (!(await api(name, req, res))) { res.statusCode = 405; res.end('Method not allowed'); }
+};
+
+const ROUTES = { '/health': 'health', '/api/meta': 'meta', '/api/match': 'match', '/api/schemes': 'schemes', '/api/whatsapp': 'whatsapp' };
+const server = http.createServer(async (req, res) => {
+  try {
+    const name = ROUTES[req.url.split('?')[0]];
+    if (name && (await api(name, req, res))) return;
     if (req.method === 'GET') return serveStatic(req, res);
     res.writeHead(405); res.end('Method not allowed');
   } catch (e) {
@@ -83,3 +105,5 @@ if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => console.log(`Yojana Saathi running on http://localhost:${PORT}`));
 }
 module.exports = server;
+module.exports.api = api;
+module.exports.route = route;
