@@ -171,15 +171,37 @@
     return null;
   }
 
+  // Speech engines write spoken letters in many ways ("S C", "s.c.", "essie", "एस सी", "एससी"), so each
+  // category has a list of phrases plus a list of "squashed" forms (all spaces removed) for short answers.
+  const CAT_WORDS = {
+    SC: { words: ['sc', 's c', 'scheduled caste', 'scheduled castes', 'dalit', 'harijan', 'ess see', 'ess c', 'es c', 'es see', 'essie', 'अनुसूचित जाति', 'अनुसूचित जातियां', 'दलित', 'हरिजन', 'एस सी', 'एस सि', 'अनुसूचित जमाती', 'பட்டியல் இனம்', 'பட்டியலினம்', 'எஸ்சி', 'எஸ் சி'],
+      squash: ['sc', 'esc', 'essie', 'essc', 'escee', 'एससी', 'एसएसी', 'एसी', 'எஸ்சி'] },
+    ST: { words: ['st', 's t', 'scheduled tribe', 'scheduled tribes', 'tribal', 'tribe', 'adivasi', 'ess tee', 'ess t', 'es t', 'es tee', 'est', 'आदिवासी', 'अनुसूचित जनजाति', 'जनजाति', 'ट्राइबल', 'एस टी', 'एस टि', 'पारधी', 'பழங்குடி', 'பழங்குடியினர்', 'எஸ்டி', 'எஸ் டி'],
+      squash: ['st', 'est', 'esti', 'esty', 'estee', 'एसटी', 'एसटि', 'எஸ்டி'] },
+    OBC: { words: ['obc', 'o b c', 'oh bee see', 'o be c', 'o bc', 'ob c', 'other backward', 'backward', 'backward class', 'ओबीसी', 'ओ बी सी', 'पिछड़ा', 'पिछडा', 'पिछड़ा वर्ग', 'अन्य पिछड़ा वर्ग', 'इतर मागास', 'मागासवर्गीय', 'பிற்படுத்தப்பட்ட', 'பிசி', 'எம்பிசி', 'ஓபிசி'],
+      squash: ['obc', 'obcee', 'obsee', 'ओबीसी', 'ओबिसी', 'ஓபிசி'] },
+    General: { words: ['general', 'jenral', 'genral', 'janral', 'generel', 'jeneral', 'gen', 'general category', 'unreserved', 'open category', 'open', 'forward', 'upper caste', 'सामान्य', 'जनरल', 'जनरेल', 'जेनरल', 'जैनरल', 'अनारक्षित', 'खुला प्रवर्ग', 'खुला', 'ओपन', 'जनरल कैटेगरी', 'பொது', 'பொதுப் பிரிவு', 'ஜெனரல்', 'ஜெனரல் '],
+      squash: ['general', 'janral', 'जनरल', 'ஜெனரல்'] },
+    Minority: { words: ['minority', 'minorities', 'minorty', 'minoriti', 'minorit', 'muslim', 'muslims', 'christian', 'sikh', 'buddhist', 'jain', 'parsi', 'zoroastrian', 'अल्पसंख्यक', 'अल्पसंख्याक', 'माइनॉरिटी', 'माइनोरिटी', 'मायनॉरिटी', 'मुस्लिम', 'मुसलमान', 'ईसाई', 'सिख', 'बौद्ध', 'जैन', 'पारसी', 'सिक्ख', 'ख्रिश्चन', 'சிறுபான்மை', 'சிறுபான்மையினர்', 'முஸ்லிம்', 'கிறிஸ்தவர்'],
+      squash: ['minority', 'minorities', 'माइनॉरिटी', 'माइनोरिटी'] },
+  };
   function parseCat(t) {
     const s = norm(t);
     if (/(pata nahi|pata nahin|don't know|dont know|not sure|पता नहीं|मालूम नहीं)/.test(s)) return 'skip';
-    if (anyWord(s, ['sc', 's c', 'scheduled caste', 'dalit', 'अनुसूचित जाति'])) return 'SC';
-    if (anyWord(s, ['st', 's t', 'scheduled tribe', 'tribal', 'adivasi', 'आदिवासी', 'अनुसूचित जनजाति'])) return 'ST';
-    if (anyWord(s, ['obc', 'o b c', 'backward', 'पिछड़ा', 'पिछडा'])) return 'OBC';
-    if (anyWord(s, ['general', 'jenral', 'genral', 'सामान्य'])) return 'General';
-    if (anyWord(s, ['minority', 'muslim', 'christian', 'sikh', 'buddhist', 'jain', 'parsi', 'अल्पसंख्यक'])) return 'Minority';
-    if (anyWord(s, ['skip', 'nahi', 'nahin', 'no', 'chhodo', 'chodo', 'छोड़ो', 'छोड़ें', 'छोड़', 'नहीं'])) return 'skip';
+    const squashed = s.replace(/\s+/g, '');
+    for (const k of ['SC', 'ST', 'OBC', 'General', 'Minority']) {
+      const c = CAT_WORDS[k];
+      if (anyWord(s, c.words) || c.squash.includes(squashed)) return k;
+    }
+    // Fallback for words the engine splits or glues oddly: look inside short answers.
+    if (squashed.length <= 24) {
+      if (/(अल्पसंख्य|माइनॉर|माइनोर|minorit)/.test(squashed)) return 'Minority';
+      if (/(जनरल|सामान्य|general)/.test(squashed)) return 'General';
+      if (/(ओबीसी|obc|पिछड)/.test(squashed)) return 'OBC';
+      if (/(जनजाति|आदिवासी|tribe|tribal|एसटी)/.test(squashed)) return 'ST';
+      if (/(जाति|एससी|dalit|दलित)/.test(squashed)) return 'SC';
+    }
+    if (anyWord(s, ['skip', 'nahi', 'nahin', 'no', 'chhodo', 'chodo', 'छोड़ो', 'छोड़ें', 'छोड़', 'नहीं', 'वगळा', 'தவிர்'])) return 'skip';
     return null;
   }
 

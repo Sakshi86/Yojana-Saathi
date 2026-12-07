@@ -91,5 +91,13 @@ assert(o.state == null && o.hints.includes('lakhpati'));
   const res = { writeHead() {}, end(b) { out = b; } };
   await api('transcribe', { method: 'POST', body: { audio: 'UklGRg==' } }, res);
   assert.strictEqual(JSON.parse(out).configured, false, 'transcribe without key');
-  console.log('All tests passed (' + SCHEMES.length + ' schemes).');
+  
+// Spoken category answers: engines write letters many ways
+{
+  const Parse = require('./public/parse.js');
+  const want = { SC: ['S C', 's.c.', 'essie', 'एस सी', 'एससी', 'अनुसूचित जाति', 'எஸ்சி'], ST: ['S T', 's.t.', 'ess tee', 'एसटी', 'आदिवासी', 'பழங்குடி'],
+    OBC: ['O B C', 'ओबीसी', 'पिछड़ा वर्ग'], General: ['general', 'जनरल', 'सामान्य', 'janral', 'பொது'], Minority: ['minority', 'अल्पसंख्यक', 'माइनॉरिटी', 'मुस्लिम', 'சிறுபான்மை'] };
+  for (const k of Object.keys(want)) for (const x of want[k]) assert(Parse.parseCat(x) === k, 'category "' + x + '" -> ' + k);
+}
+console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();
