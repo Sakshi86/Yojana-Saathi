@@ -36,7 +36,7 @@ header p { margin: 6px 0 8px; font-size: .92rem; opacity: .92; }
 .steps span.now { background: var(--haldi); }
 main.start .steps { display: none; }
 
-main { flex: 1; padding: 0 16px 170px; }
+main { flex: 1; padding: 0 16px 230px; }
 .hello { margin: 22px 0 6px; }
 .hello b { display: block; font-size: 2rem; font-weight: 800; line-height: 1.15; color: var(--neem); }
 .hello span { display: block; margin-top: 6px; color: var(--muted); font-size: 1rem; }
@@ -93,6 +93,8 @@ main { flex: 1; padding: 0 16px 170px; }
 footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; text-align: center; pointer-events: none;
   background: linear-gradient(rgba(244,247,241,0), var(--chuna) 45%); }
 footer > * { pointer-events: auto; }
+main:not(.start) ~ footer .mic { width: 68px; height: 68px; font-size: 1.8rem; }
+main:not(.start) ~ footer { padding-top: 34px; }
 .mic { position: relative; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--ink); background: var(--haldi); font-size: 2.3rem; line-height: 1; cursor: pointer; box-shadow: var(--stamp); }
 .mic:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .mic::before, .mic::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--sindoor); opacity: 0; pointer-events: none; }
