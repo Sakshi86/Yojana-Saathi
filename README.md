@@ -57,3 +57,16 @@ For an Android .apk, paste the live link into pwabuilder.com.
 ## Scope and roadmap
 
 Yojana Saathi is a curated starter set of 40 high-impact central and state schemes (the myScheme portal lists thousands). Each scheme's eligibility is hand-checked in `data/schemes.js`. The results screen links to https://www.myscheme.gov.in/ for everything else. Roadmap: add schemes state by state, and sync from an official source.
+
+## Languages and states
+
+The app now speaks 8 languages: English, Hindi, Marathi, Tamil, Telugu, Bengali, Gujarati and Kannada. State names are shown in the user's own language.
+
+State schemes added (verified against official or government-linked sources, figures should be confirmed locally before applying):
+
+- Telangana and Andhra Pradesh: Telugu
+- West Bengal: Bengali
+- Gujarat: Gujarati
+- Karnataka: Kannada
+
+Telugu, Bengali, Gujarati and Kannada text was written by Claude and needs a native-speaker review. The older national schemes still show their names in English in these four languages. Speech recognition for the four new languages uses the browser recogniser (Wispr Flow covers hi/en/mr/ta only).

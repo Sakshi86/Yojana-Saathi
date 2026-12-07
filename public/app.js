@@ -8,6 +8,7 @@
   const LANGS = [
     { id: 'hi', name: 'हिन्दी', code: 'hi-IN' }, { id: 'en', name: 'English', code: 'en-IN' },
     { id: 'mr', name: 'मराठी', code: 'mr-IN' }, { id: 'ta', name: 'தமிழ்', code: 'ta-IN' },
+    { id: 'te', name: 'తెలుగు', code: 'te-IN' }, { id: 'bn', name: 'বাংলা', code: 'bn-IN' }, { id: 'gu', name: 'ગુજરાતી', code: 'gu-IN' }, { id: 'kn', name: 'ಕನ್ನಡ', code: 'kn-IN' },
   ];
   const ORDER = ['state', 'gender', 'age', 'income', 'occ', 'cat'];
   // Small helper to remember things on this phone (language, text size, ticked documents).
@@ -41,7 +42,7 @@
     const h = $('speakhint'); h.hidden = !on;
     if (on) h.textContent = '🎤 ' + (S.mode === 'start' ? I18N.hi.speaknow + ' · ' + I18N.en.speaknow : tr('speaknow')); // language not chosen yet: show both
   };
-  const stateName = (id) => { const st = STATES.find((x) => x.id === id); return st ? (S.lang === 'en' || S.lang === 'ta' ? st.en : st.hi) : id; };
+  const stateName = (id) => { const st = STATES.find((x) => x.id === id); return st ? (st[S.lang] || (S.lang === 'en' || S.lang === 'ta' ? st.en : st.hi)) : id; };
 
   // ---------- speech out ----------
   let voices = [];
@@ -250,7 +251,7 @@
       }, 'primary wide');
       opts([label, ...chips, go]);
     } else if (key === 'state') {
-      opts(STATES.map((st) => btn(st.en, tap(st.id), '', st.hi)));
+      opts(STATES.map((st) => btn(st.en, tap(st.id), '', st[S.lang] || st.hi)));
     } else if (key === 'gender') {
       opts([btn(tr('woman'), tap('F')), btn(tr('man'), tap('M')), btn(tr('other'), tap('O'), 'wide')]);
     } else if (key === 'age') {
@@ -465,7 +466,7 @@
   function setLang(id) { newToken(); S.lang = id; store.set('lang', id); document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
   async function startVoice() {
     const tok = newToken();
-    for (const id of ['hi', 'mr', 'ta', 'en']) {
+    for (const id of ['hi', 'en', 'mr', 'ta', 'te', 'bn', 'gu', 'kn']) {
       const text = id === 'en' ? I18N.en.choose : I18N[id].choose;
       setPrompt(text); await speak(text, id); if (tok !== S.token) return;
     }

@@ -119,5 +119,28 @@ assert(o.state == null && o.hints.includes('lakhpati'));
   assert.strictEqual(matchSchemes(p, SCHEMES).length, 0, 'widow aged 25 is under the pension minimum age');
   assert(matchSchemes({ ...p, all: true }, SCHEMES).length > 0, 'all:true still lists everything');
 }
+
+// New languages: spoken words in Telugu, Bengali, Gujarati and Kannada, and their native digits
+{
+  const Parse = require('./public/parse.js');
+  const eq = (f, input, want) => assert.strictEqual(String(Parse[f](input)), want, f + ' ' + input);
+  eq('parseState', 'నేను తెలంగాణలో ఉంటాను', 'telangana'); eq('parseState', 'আমি পশ্চিমবঙ্গে থাকি', 'west bengal');
+  eq('parseState', 'હું ગુજરાતમાં રહું છું', 'gujarat'); eq('parseState', 'ನಾನು ಕರ್ನಾಟಕದಲ್ಲಿ ವಾಸಿಸುತ್ತೇನೆ', 'karnataka');
+  eq('parseYN', 'అవును', 'true'); eq('parseYN', 'না', 'false'); eq('parseYN', 'હા', 'true'); eq('parseYN', 'ಇಲ್ಲ', 'false');
+  eq('parseAge', '৪৫ বছর', '45'); eq('parseAge', 'મારી ઉંમર ૪૫', '45'); eq('parseAge', 'ನನಗೆ ೪೫ ವರ್ಷ', '45'); eq('parseAge', 'నా వయసు 45', '45');
+  eq('parseOcc', 'నేను రైతు', 'farmer'); eq('parseOcc', 'હું ખેડૂત છું', 'farmer'); eq('parseOcc', 'હું ખેડુત છું', 'farmer');
+  eq('parseCat', 'ఎస్సీ', 'SC'); eq('parseCat', 'ಅಲ್ಪಸಂಖ್ಯಾತ', 'Minority');
+  eq('parseLang', 'తెలుగు', 'te'); eq('parseLang', 'বাংলা', 'bn'); eq('parseLang', 'ગુજરાતી', 'gu'); eq('parseLang', 'ಕನ್ನಡ', 'kn');
+  const open = Parse.extractOpen('నేను తెలంగాణలో ఉంటాను, వితంతువును, 60 ఏళ్లు', []);
+  assert(open.tags.includes('widow') && open.state === 'telangana' && open.age === 60, 'Telugu open answer');
+  const { I18N } = require('./public/i18n.js');
+  for (const l of ['te', 'bn', 'gu', 'kn']) { const missing = Object.keys(I18N.en).filter((k) => !(k in I18N[l])); assert.deepStrictEqual(missing, [], l + ' has every UI string'); }
+  // new state schemes show up for people in those states, and not elsewhere
+  const { matchSchemes } = require('./public/match.js');
+  const idsFor = (p) => matchSchemes({ incomeMin: 0, cat: 'skip', ...p }, SCHEMES).map((s) => s.id);
+  assert(idsFor({ state: 'telangana', gender: 'M', age: 65, occ: 'other', tags: ['senior'] }).includes('cheyutha-oap'), 'Telangana elder pension');
+  assert(!idsFor({ state: 'bihar', gender: 'M', age: 65, occ: 'other', tags: ['senior'] }).includes('cheyutha-oap'), 'Telangana pension not shown in Bihar');
+  assert(idsFor({ state: 'karnataka', gender: 'F', age: 35, occ: 'homemaker', tags: [] }).includes('gruha-lakshmi'), 'Gruha Lakshmi');
+}
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();
