@@ -53,3 +53,7 @@ Open the live link in Chrome on Android, tap the **Install** button in the heade
 The app then opens full screen from the home screen, remembers your language, and can match schemes without internet (voice needs internet).
 Other phone-app features: a tick-list of documents per scheme (saved on the phone), share a single scheme, bigger text (A+), and an offline notice.
 For an Android .apk, paste the live link into pwabuilder.com.
+
+## Scope and roadmap
+
+Yojana Saathi is a curated starter set of 40 high-impact central and state schemes (the myScheme portal lists thousands). Each scheme's eligibility is hand-checked in `data/schemes.js`. The results screen links to https://www.myscheme.gov.in/ for everything else. Roadmap: add schemes state by state, and sync from an official source.

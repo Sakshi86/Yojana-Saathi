@@ -400,6 +400,7 @@
     const list = [btn(tr('next'), () => goRead(S.cur + 1)), btn(tr('repeat'), () => goRead(S.cur)), btn(tr('slower'), () => { S.rate = Math.max(0.5, S.rate * 0.75); goRead(S.cur); }),
       btn(tr('wa'), () => share('wa'), 'primary wide'), btn(tr('sms'), () => share('sms'), 'wide')];
     if (S.results.length > S.shown) list.push(btn(tr('more'), () => { S.shown = Math.min(S.results.length, S.shown + 3); renderCards(); }, 'wide'));
+    list.push(btn(tr('portal'), () => { window.open('https://www.myscheme.gov.in/', '_blank', 'noopener'); speak(tr('portalsay')); }, 'wide'));
     list.push(btn(tr('language'), startScreen, 'warn'), btn(tr('again'), restart, 'warn'));
     opts(list);
   }
