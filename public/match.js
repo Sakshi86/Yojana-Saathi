@@ -10,6 +10,7 @@ const OCC_TAGS = { student: 'student', farmer: 'farmer', labourer: 'worker', bus
 function matchSchemes(profile, schemes) {
   profile = profile && typeof profile === 'object' ? profile : {};
   const tags = Array.isArray(profile.tags) ? profile.tags.filter((t) => typeof t === 'string') : [];
+  const stated = tags.slice(); // what the person asked for in their own words; occupation and age tags are added below
   if (OCC_TAGS[profile.occ] && !tags.includes(OCC_TAGS[profile.occ])) tags.push(OCC_TAGS[profile.occ]);
   if (typeof profile.age === 'number' && profile.age >= 60 && !tags.includes('senior')) tags.push('senior');
   const hints = Array.isArray(profile.hints) ? profile.hints : [];
@@ -36,11 +37,15 @@ function matchSchemes(profile, schemes) {
 
     const tagHits = (s.tags || []).filter((t) => tags.includes(t)).length;
     const hinted = hints.includes(s.id) ? 1 : 0;
+    const relevant = hinted || (s.tags || []).concat(s.gate || []).some((t) => stated.includes(t));
     const score = hinted * 1000000 + tagHits * 100000 + Math.min(s.value || 0, 50000) / 10;
-    out.push({ ...s, score });
+    out.push({ ...s, score, relevant: !!relevant });
   }
 
   out.sort((a, b) => b.score - a.score);
+  // Focus: if the person said what they need (pregnant, widow, farmer...), show only schemes made for that need.
+  // Pass profile.all = true to see every scheme they may qualify for.
+  if (stated.length && !profile.all && out.some((r) => r.relevant)) return out.filter((r) => r.relevant);
   return out;
 }
 

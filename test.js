@@ -99,5 +99,17 @@ assert(o.state == null && o.hints.includes('lakhpati'));
     OBC: ['O B C', 'ओबीसी', 'पिछड़ा वर्ग'], General: ['general', 'जनरल', 'सामान्य', 'janral', 'பொது'], Minority: ['minority', 'अल्पसंख्यक', 'माइनॉरिटी', 'मुस्लिम', 'சிறுபான்மை'] };
   for (const k of Object.keys(want)) for (const x of want[k]) assert(Parse.parseCat(x) === k, 'category "' + x + '" -> ' + k);
 }
+
+// Focus: a stated need shows only schemes made for it
+{
+  const { matchSchemes } = require('./public/match.js');
+  const base = { state: 'bihar', gender: 'F', age: 26, incomeMin: 0, occ: 'homemaker', cat: 'skip' };
+  const ids = (p) => matchSchemes(p, SCHEMES).map((s) => s.id);
+  const preg = ids({ ...base, tags: ['pregnant'] });
+  assert(preg.includes('pmmvy') && preg.includes('jsy') && preg.includes('anganwadi'), 'pregnant sees maternity schemes');
+  assert(!preg.includes('pmayg') && !preg.includes('nfsa') && !preg.includes('mudra'), 'pregnant does not see housing, food or loan schemes');
+  assert(ids({ ...base, tags: ['pregnant'], all: true }).includes('pmayg'), 'all:true shows everything');
+  assert.deepStrictEqual(ids({ ...base, age: 45, tags: ['widow'] }), ['ignwps'], 'widow sees only widow pension');
+}
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();

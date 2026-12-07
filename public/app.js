@@ -380,7 +380,7 @@
   }
   async function showResults() {
     const tok = newToken(); S.mode = 'results'; setProgress(STEP_TOTAL); setPrompt(tr('results')); opts([]); setStatus('…');
-    const payload = { ...S.profile, tags: S.tags, hints: S.hints };
+    const payload = { ...S.profile, tags: S.tags, hints: S.hints, all: !!S.showAll };
     let list = null;
     try {
       const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -400,6 +400,7 @@
     const list = [btn(tr('next'), () => goRead(S.cur + 1)), btn(tr('repeat'), () => goRead(S.cur)), btn(tr('slower'), () => { S.rate = Math.max(0.5, S.rate * 0.75); goRead(S.cur); }),
       btn(tr('wa'), () => share('wa'), 'primary wide'), btn(tr('sms'), () => share('sms'), 'wide')];
     if (S.results.length > S.shown) list.push(btn(tr('more'), () => { S.shown = Math.min(S.results.length, S.shown + 3); renderCards(); }, 'wide'));
+    if (S.tags && S.tags.length && !S.showAll) list.push(btn(tr('allsch'), () => { S.showAll = true; showResults(); }, 'wide'));
     list.push(btn(tr('portal'), () => { window.open('https://www.myscheme.gov.in/', '_blank', 'noopener'); speak(tr('portalsay')); }, 'wide'));
     list.push(btn(tr('language'), startScreen, 'warn'), btn(tr('again'), restart, 'warn'));
     opts(list);
@@ -454,7 +455,7 @@
   }
 
   // ---------- start screen ----------
-  function restart() { S.profile = {}; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
+  function restart() { S.profile = {}; S.showAll = false; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
   function setLang(id) { newToken(); S.lang = id; store.set('lang', id); document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
   async function startVoice() {
     const tok = newToken();

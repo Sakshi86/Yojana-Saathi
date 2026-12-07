@@ -59,7 +59,7 @@ const SCHEMES = [
   S('jsy', ['Janani Suraksha Yojana', 'जननी सुरक्षा योजना'], ['Cash help for giving birth in a government or approved hospital.', 'सरकारी या मान्यता प्राप्त अस्पताल में प्रसव पर नकद मदद।'],
     { gender: 'F', income: 300000, gate: ['pregnant'], docs: ['aadhaar', 'bank', 'preg'], apply: 'health', value: 1400, tags: ['pregnant'] }),
   S('anganwadi', ['Anganwadi nutrition services', 'आंगनवाड़ी पोषण सेवाएं'], ['Free food, health checks and early learning for children under 6 and mothers.', '6 साल तक के बच्चों और माताओं को मुफ़्त पोषण, जांच और शुरुआती शिक्षा।'],
-    { gate: ['child', 'pregnant'], docs: ['aadhaar', 'birth'], apply: 'anganwadi', value: 3000, tags: ['child'] }),
+    { gate: ['child', 'pregnant'], docs: ['aadhaar', 'birth'], apply: 'anganwadi', value: 3000, tags: ['child', 'pregnant'] }),
   S('ujjwala', ['PM Ujjwala Yojana', 'पीएम उज्ज्वला योजना'], ['Free LPG gas connection for women from poor families.', 'गरीब परिवार की महिलाओं को मुफ़्त गैस कनेक्शन।'],
     { gender: 'F', min: 18, income: 200000, docs: ['aadhaar', 'ration', 'bank'], apply: 'gas', value: 2000, tags: ['women'], syn: ['ujjwala', 'gas connection', 'free gas'] }),
   S('ignoaps', ['Indira Gandhi Old Age Pension', 'इंदिरा गांधी वृद्धावस्था पेंशन'], ['Monthly pension for poor senior citizens aged 60 and above.', '60 साल या उससे ऊपर के गरीब बुज़ुर्गों को महीने की पेंशन।'],
