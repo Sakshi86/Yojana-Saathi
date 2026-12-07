@@ -46,3 +46,10 @@ Noise or low confidence: asks to speak closer, retries twice, then shows tap but
 - The microphone only works on `localhost` or an `https://` address. To try it on a phone, deploy it with HTTPS (for example Render, Railway or Vercel) rather than opening your laptop's local IP.
 - Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
 - No Aadhaar or phone numbers are collected. Nothing is stored.
+
+## Install as a phone app (PWA)
+
+Open the live link in Chrome on Android, tap the **Install** button in the header (or the browser menu, then Install app / Add to Home screen).
+The app then opens full screen from the home screen, remembers your language, and can match schemes without internet (voice needs internet).
+Other phone-app features: a tick-list of documents per scheme (saved on the phone), share a single scheme, bigger text (A+), and an offline notice.
+For an Android .apk, paste the live link into pwabuilder.com.

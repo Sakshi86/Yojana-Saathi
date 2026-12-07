@@ -2,19 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Voice-first guide to government schemes you may qualify for, in your own language.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Yojana Saathi">
   <title>Yojana Saathi · योजना साथी</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
     <header>
-      <h1 id="title">योजना साथी · Yojana Saathi</h1>
+      <div class="hrow">
+        <div class="brand"><img class="logo" src="/icons/icon-192.png" alt="" width="40" height="40"><h1 id="title">योजना साथी · Yojana Saathi</h1></div>
+        <div class="hactions">
+          <button id="textsize" class="hbtn" type="button" aria-label="Bigger text">A+</button>
+          <button id="install" class="hbtn install" type="button" hidden>⬇ Install</button>
+        </div>
+      </div>
       <p id="tagline"></p>
+      <p id="offline" class="offline" hidden></p>
     </header>
-    <main>
+    <div id="steps" class="steps" aria-hidden="true"></div>
+    <main class="start">
+      <div class="hello"><b>नमस्ते 🙏</b><span>अपनी भाषा में बोलिए। योजना साथी बताएगा कि आपको कौन सी सरकारी योजना मिल सकती है।</span><span>Speak in your language. Yojana Saathi tells you which government schemes you may get.</span></div>
       <section id="stage">
         <p id="prompt" aria-live="polite"></p>
         <p id="transcript" class="transcript" aria-live="polite"></p>
@@ -25,11 +40,13 @@
     </main>
     <footer>
       <button id="mic" class="mic" aria-label="Speak"><span aria-hidden="true">🎤</span></button>
+      <p id="speakhint" class="speakhint" hidden aria-live="assertive"></p>
       <p class="note" id="note"></p>
     </footer>
   </div>
   <script src="i18n.js"></script>
   <script src="parse.js"></script>
+  <script src="match.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ico': 'image/x-icon',
 };
 
 function sendJson(res, code, obj) {
@@ -66,14 +66,15 @@ async function api(route, req, res) {
       const profile = await readBody(req);
       const results = matchSchemes(profile, SCHEMES).slice(0, 8).map((s) => ({
         id: s.id, name: s.name, benefit: s.benefit, deadline: s.deadline,
-        docs: (s.docs || []).map((d) => DOCS[d]),
+        docs: (s.docs || []).map((d) => ({ id: d, ...DOCS[d] })),
         apply: APPLY[s.apply],
       }));
       return sendJson(res, 200, { count: results.length, results }), true;
     }
 
     if (route === 'schemes' && req.method === 'GET') {
-      return sendJson(res, 200, { count: SCHEMES.length, schemes: SCHEMES }), true;
+      // The app saves this so it can match schemes offline (docs and apply are the lookup tables).
+      return sendJson(res, 200, { count: SCHEMES.length, schemes: SCHEMES, docs: DOCS, apply: APPLY }), true;
     }
 
     if (route === 'transcribe' && req.method === 'POST') {

@@ -30,6 +30,11 @@ const I18N = {
     disclaimer: 'Sample data. Always confirm at your local office or on myScheme.gov.in.',
     neterr: 'Network problem. Please try again.', sharehead: 'Schemes you may qualify for',
     docs: 'Documents', apply: 'Where to apply', listening: 'Listening…',
+    speaknow: 'Speak now',
+    install: 'Install', offline: 'No internet. Matching still works, but voice may not.',
+    ready: '{a} of {b} documents ready', allready: 'All documents ready. You can apply now.',
+    tickhint: 'Tap the documents you already have.', share1: 'Share',
+    installhelp: 'To install: open the browser menu and tap Install app or Add to Home screen.',
   },
   hi: {
     title: 'योजना साथी', tagline: 'अपनी भाषा में जानिए कौन सी सरकारी योजनाएं आपके लिए हैं',
@@ -60,6 +65,11 @@ const I18N = {
     disclaimer: 'नमूना डेटा। हमेशा अपने नज़दीकी कार्यालय या myScheme.gov.in पर पक्का करें।',
     neterr: 'नेटवर्क की समस्या है। कृपया फिर कोशिश करें।', sharehead: 'आपके लिए संभावित योजनाएं',
     docs: 'दस्तावेज़', apply: 'कहाँ आवेदन करें', listening: 'सुन रहा हूँ…',
+    speaknow: 'अब बोलिए',
+    install: 'इंस्टॉल करें', offline: 'इंटरनेट नहीं है। योजनाएं खोजना चलेगा, पर आवाज़ शायद न चले।',
+    ready: '{b} में से {a} दस्तावेज़ तैयार', allready: 'सारे दस्तावेज़ तैयार हैं। अब आवेदन कर सकते हैं।',
+    tickhint: 'जो दस्तावेज़ आपके पास हैं, उन्हें दबाइए।', share1: 'भेजें',
+    installhelp: 'इंस्टॉल करने के लिए ब्राउज़र मेनू खोलकर Install app या Add to Home screen दबाइए।',
   },
   mr: {
     title: 'योजना साथी', start: 'सुरू करण्यासाठी दाबा', choose: 'तुम्ही कोणती भाषा बोलता?',
@@ -87,6 +97,10 @@ const I18N = {
     disclaimer: 'नमुना माहिती. नेहमी जवळच्या कार्यालयात किंवा myScheme.gov.in वर खात्री करा.',
     neterr: 'नेटवर्कची अडचण. कृपया पुन्हा प्रयत्न करा.', sharehead: 'तुम्हाला मिळू शकणाऱ्या योजना',
     docs: 'कागदपत्रे', apply: 'कुठे अर्ज करायचा', listening: 'ऐकत आहे…',
+    speaknow: 'आता बोला',
+    install: 'इन्स्टॉल करा', offline: 'इंटरनेट नाही. योजना शोधणे चालेल, पण आवाज कदाचित चालणार नाही.',
+    ready: '{b} पैकी {a} कागदपत्रे तयार', allready: 'सर्व कागदपत्रे तयार आहेत. आता अर्ज करू शकता.',
+    tickhint: 'तुमच्याकडे असलेली कागदपत्रे दाबा.', share1: 'पाठवा',
   },
   ta: {
     title: 'யோஜனா சாத்தி', start: 'தொடங்க தொடவும்', choose: 'நீங்கள் எந்த மொழி பேசுகிறீர்கள்?',
@@ -114,6 +128,10 @@ const I18N = {
     disclaimer: 'மாதிரித் தரவு. எப்போதும் அருகிலுள்ள அலுவலகத்திலோ myScheme.gov.in இலோ உறுதி செய்யுங்கள்.',
     neterr: 'இணையப் பிரச்சினை. மீண்டும் முயற்சிக்கவும்.', sharehead: 'நீங்கள் தகுதி பெறக்கூடிய திட்டங்கள்',
     docs: 'ஆவணங்கள்', apply: 'எங்கே விண்ணப்பிக்க வேண்டும்', listening: 'கேட்கிறேன்…',
+    speaknow: 'இப்போது பேசுங்கள்',
+    install: 'நிறுவு', offline: 'இணையம் இல்லை. திட்டங்களைத் தேடலாம், ஆனால் குரல் வேலை செய்யாமல் போகலாம்.',
+    ready: '{b} ஆவணங்களில் {a} தயார்', allready: 'அனைத்து ஆவணங்களும் தயார். இப்போது விண்ணப்பிக்கலாம்.',
+    tickhint: 'உங்களிடம் உள்ள ஆவணங்களைத் தொடவும்.', share1: 'பகிர்',
   },
 };
 

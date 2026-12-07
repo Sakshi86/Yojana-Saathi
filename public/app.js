@@ -10,7 +10,19 @@
     { id: 'mr', name: 'मराठी', code: 'mr-IN' }, { id: 'ta', name: 'தமிழ்', code: 'ta-IN' },
   ];
   const ORDER = ['state', 'gender', 'age', 'income', 'occ', 'cat'];
-  const S = { lang: 'hi', profile: {}, tags: [], hints: [], token: 0, rate: 1, mode: 'start', results: [], shown: 3, cur: 0, micBlocked: false, noCount: {}, rec: null, schemes: [], engine: 'browser', wisprFails: 0 };
+  // Small helper to remember things on this phone (language, text size, ticked documents).
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('ys.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('ys.' + k, JSON.stringify(v)); } catch (e) { /* storage can be blocked */ } },
+  };
+  const S = { catalog: null, lang: 'hi', profile: {}, tags: [], hints: [], token: 0, rate: 1, mode: 'start', results: [], shown: 3, cur: 0, micBlocked: false, noCount: {}, rec: null, schemes: [], engine: 'browser', wisprFails: 0 };
+
+  // ---------- progress through the questions ----------
+  const STEP_TOTAL = 7; // the open question plus six answers
+  const stepsEl = document.getElementById('steps');
+  for (let i = 0; i < STEP_TOTAL; i++) stepsEl.appendChild(document.createElement('span'));
+  const setProgress = (n) => [...stepsEl.children].forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'now' : ''; });
+  const mainEl = document.querySelector('main');
 
   // ---------- text helpers ----------
   function tr(key, vars) {
@@ -23,7 +35,12 @@
   const langCode = (id) => LANGS.find((l) => l.id === (id || S.lang)).code;
   const setPrompt = (t) => { $('prompt').textContent = t; };
   const setStatus = (t) => { $('status').textContent = t || ''; };
-  const setMic = (on) => $('mic').classList.toggle('listening', !!on);
+  // Red mic = listening. A line under the mic says "Speak now" in the chosen language.
+  const setMic = (on) => {
+    $('mic').classList.toggle('listening', !!on);
+    const h = $('speakhint'); h.hidden = !on;
+    if (on) h.textContent = '🎤 ' + (S.mode === 'start' ? I18N.hi.speaknow + ' · ' + I18N.en.speaknow : tr('speaknow')); // language not chosen yet: show both
+  };
   const stateName = (id) => { const st = STATES.find((x) => x.id === id); return st ? (S.lang === 'en' || S.lang === 'ta' ? st.en : st.hi) : id; };
 
   // ---------- speech out ----------
@@ -263,7 +280,7 @@
   function accept(key, v) { newToken(); commit(key, v); nextStep(); }
 
   async function askStep(key) {
-    const tok = newToken(); S.mode = key; $('cards').innerHTML = ''; $('transcript').textContent = ''; setStatus('');
+    const tok = newToken(); S.mode = key; mainEl.classList.remove('start'); setProgress((key === 'open' ? 0 : 1) + ORDER.filter((k) => !missing(k)).length); $('cards').innerHTML = ''; $('transcript').textContent = ''; setStatus('');
     renderOptions(key);
     const p = tr(STEPS[key].prompt); setPrompt(p);
     await speak(p); if (tok !== S.token) return;
@@ -309,31 +326,71 @@
   }
 
   // ---------- results ----------
+  function localResults() {
+    const cat = S.catalog;
+    if (!cat || !cat.docs || !window.MatchLib) return null;
+    return window.MatchLib.matchSchemes({ ...S.profile, tags: S.tags, hints: S.hints }, cat.schemes).slice(0, 8).map((x) => ({
+      id: x.id, name: x.name, benefit: x.benefit, deadline: x.deadline,
+      docs: (x.docs || []).map((d) => ({ id: d, ...cat.docs[d] })),
+      apply: cat.apply[x.apply],
+    }));
+  }
   function cardText(r) {
     const docs = r.docs.map(pick).join(', ');
     return [`${pick(r.name)}. ${tr('youget')}: ${pick(r.benefit)}`, `${tr('youneed')}: ${docs}`, `${tr('goto')}: ${pick(r.apply)}`, tr('confirm')];
   }
   function renderCards() {
     const box = $('cards'); box.innerHTML = '';
+    const ticks = store.get('docs', {});
     S.results.slice(0, S.shown).forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'card' + (i === S.cur ? ' active' : '');
-      c.innerHTML = '<h3></h3><p class="ben"></p><p class="tiny need"></p><ul></ul><p class="tiny where"></p><div class="row"><span class="tiny"></span></div>';
+      c.innerHTML = '<h3></h3><p class="ben"></p><p class="tiny need"></p><p class="docs-hint"></p><ul class="doclist"></ul><p class="progress"></p><p class="tiny where"></p><div class="row"><span class="tiny"></span></div><div class="actions"></div>';
       c.querySelector('h3').textContent = pick(r.name);
       c.querySelector('.ben').textContent = pick(r.benefit);
       c.querySelector('.need').textContent = tr('docs');
-      r.docs.forEach((d) => { const li = document.createElement('li'); li.textContent = pick(d); c.querySelector('ul').appendChild(li); });
+      c.querySelector('.docs-hint').textContent = tr('tickhint');
+      const list = c.querySelector('.doclist'); const prog = c.querySelector('.progress');
+      const refresh = () => {
+        const have = r.docs.filter((d) => ticks[r.id + ':' + d.id]).length;
+        prog.textContent = have === r.docs.length ? tr('allready') : tr('ready', { a: have, b: r.docs.length });
+        prog.classList.toggle('full', have === r.docs.length);
+      };
+      r.docs.forEach((d) => {
+        const key = r.id + ':' + d.id;
+        const li = document.createElement('li'); const lab = document.createElement('label');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!ticks[key];
+        const sp = document.createElement('span'); sp.textContent = pick(d);
+        li.classList.toggle('done', cb.checked);
+        cb.addEventListener('change', () => { ticks[key] = cb.checked; store.set('docs', ticks); li.classList.toggle('done', cb.checked); refresh(); });
+        lab.appendChild(cb); lab.appendChild(sp); li.appendChild(lab); list.appendChild(li);
+      });
+      refresh();
       c.querySelector('.where').textContent = tr('apply') + ': ' + pick(r.apply);
       const row = c.querySelector('.row'); row.firstChild.textContent = tr('confirm');
-      row.appendChild(btn('🔊', () => goRead(i), 'read'));
+      const act = c.querySelector('.actions');
+      act.appendChild(btn('🔊', () => goRead(i), 'read'));
+      act.appendChild(btn('↗ ' + tr('share1'), () => shareOne(r), 'read'));
       box.appendChild(c);
     });
   }
+  function shareOne(r) {
+    const body = cardText(r).join('\n');
+    if (navigator.share) { navigator.share({ title: pick(r.name), text: body }).catch(() => {}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(body), '_blank');
+  }
   async function showResults() {
-    const tok = newToken(); S.mode = 'results'; setPrompt(tr('results')); opts([]); setStatus('…');
+    const tok = newToken(); S.mode = 'results'; setProgress(STEP_TOTAL); setPrompt(tr('results')); opts([]); setStatus('…');
+    const payload = { ...S.profile, tags: S.tags, hints: S.hints };
+    let list = null;
     try {
-      const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...S.profile, tags: S.tags, hints: S.hints }) });
-      S.results = (await res.json()).results || [];
-    } catch (e) { setStatus(tr('neterr')); return; }
+      const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error('bad status');
+      list = (await res.json()).results || [];
+    } catch (e) {
+      list = localResults(); // offline: match on the phone using the saved scheme list
+      if (list === null) { setStatus(tr('neterr')); return; }
+    }
+    S.results = list;
     S.shown = Math.min(3, S.results.length); S.cur = 0; setStatus(''); renderCards(); renderResultButtons();
     if (!S.results.length) { await say(tr('nomatch')); return; }
     await speak(tr('results')); if (tok !== S.token) return;
@@ -397,7 +454,7 @@
 
   // ---------- start screen ----------
   function restart() { S.profile = {}; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
-  function setLang(id) { newToken(); S.lang = id; document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
+  function setLang(id) { newToken(); S.lang = id; store.set('lang', id); document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
   async function startVoice() {
     const tok = newToken();
     for (const id of ['hi', 'mr', 'ta', 'en']) {
@@ -411,11 +468,15 @@
     highlightTap();
   }
   function startScreen() {
-    newToken(); S.mode = 'start'; $('cards').innerHTML = ''; $('transcript').textContent = ''; setStatus('');
+    newToken(); S.mode = 'start'; mainEl.classList.add('start'); $('cards').innerHTML = ''; $('transcript').textContent = ''; setStatus('');
     S.lang = 'hi'; $('title').textContent = 'योजना साथी · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer');
     if (!SR && S.engine !== 'wispr') $('note').textContent = tr('nomic') + ' ' + tr('disclaimer');
     setPrompt('भाषा चुनें · Choose your language');
-    opts([btn('🎤 ' + I18N.hi.start + ' · Start', startVoice, 'primary wide')].concat(LANGS.map((l) => btn(l.name, () => setLang(l.id)))));
+    const saved = LANGS.find((l) => l.id === store.get('lang', null));
+    const list = [];
+    if (saved) list.push(btn('▶ ' + saved.name, () => setLang(saved.id), 'primary wide')); // returning user: one tap to continue
+    list.push(btn('🎤 ' + I18N.hi.start + ' · Start', startVoice, saved ? 'wide' : 'primary wide'));
+    opts(list.concat(LANGS.map((l) => btn(l.name, () => setLang(l.id)))));
   }
 
   // The microphone button listens again for whatever the screen is asking right now.
@@ -427,7 +488,7 @@
     if (S.mode === 'confirm' && S.pending) return listenConfirm(S.pending.key, S.pending.v, tok);
   });
 
-  fetch('/api/schemes').then((r) => r.json()).then((d) => { S.schemes = d.schemes || []; }).catch(() => {});
+  fetch('/api/schemes').then((r) => r.json()).then((d) => { S.catalog = d; S.schemes = d.schemes || []; }).catch(() => {});
   // Use Wispr Flow for listening when the server has a key for it.
   fetch('/api/meta').then((r) => r.json()).then((d) => {
     if (d.features && d.features.wisprFlow && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -435,5 +496,27 @@
       if (S.mode === 'start') $('note').textContent = tr('disclaimer');
     }
   }).catch(() => {});
+
+  // ---------- phone-app features: text size, install, offline notice, service worker ----------
+  const root = document.documentElement;
+  if (store.get('big', false)) root.classList.add('big');
+  $('textsize').addEventListener('click', () => { const on = root.classList.toggle('big'); store.set('big', on); });
+
+  let installEvent = null;
+  const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (!standalone) $('install').hidden = false; });
+  $('install').addEventListener('click', async () => {
+    if (!installEvent) { setStatus(tr('installhelp')); return; }
+    installEvent.prompt(); try { await installEvent.userChoice; } catch (e) { /* ignore */ }
+    installEvent = null; $('install').hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+  function netState() { const off = $('offline'); off.hidden = navigator.onLine; off.textContent = tr('offline'); }
+  window.addEventListener('online', netState); window.addEventListener('offline', netState);
+
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
   startScreen();
+  netState();
 })();
