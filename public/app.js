@@ -397,6 +397,12 @@
     await readCard(0, tok);
   }
   function renderResultButtons() {
+    if (!S.results.length) {
+      const e = [];
+      if (S.tags && S.tags.length && !S.showAll) e.push(btn(tr('allsch'), () => { S.showAll = true; showResults(); }, 'primary wide'));
+      e.push(btn(tr('portal'), () => { window.open('https://www.myscheme.gov.in/', '_blank', 'noopener'); }, 'wide'), btn(tr('language'), startScreen, 'warn'), btn(tr('again'), restart, 'warn'));
+      return opts(e);
+    }
     const list = [btn(tr('next'), () => goRead(S.cur + 1)), btn(tr('repeat'), () => goRead(S.cur)), btn(tr('slower'), () => { S.rate = Math.max(0.5, S.rate * 0.75); goRead(S.cur); }),
       btn(tr('wa'), () => share('wa'), 'primary wide'), btn(tr('sms'), () => share('sms'), 'wide')];
     if (S.results.length > S.shown) list.push(btn(tr('more'), () => { S.shown = Math.min(S.results.length, S.shown + 3); renderCards(); }, 'wide'));

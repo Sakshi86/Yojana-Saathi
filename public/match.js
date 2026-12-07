@@ -45,7 +45,8 @@ function matchSchemes(profile, schemes) {
   out.sort((a, b) => b.score - a.score);
   // Focus: if the person said what they need (pregnant, widow, farmer...), show only schemes made for that need.
   // Pass profile.all = true to see every scheme they may qualify for.
-  if (stated.length && !profile.all && out.some((r) => r.relevant)) return out.filter((r) => r.relevant);
+  // If nothing made for that need fits their age, income or state, we say so rather than show unrelated schemes.
+  if (stated.length && !profile.all) return out.filter((r) => r.relevant);
   return out;
 }
 

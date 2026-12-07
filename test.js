@@ -111,5 +111,13 @@ assert(o.state == null && o.hints.includes('lakhpati'));
   assert(ids({ ...base, tags: ['pregnant'], all: true }).includes('pmayg'), 'all:true shows everything');
   assert.deepStrictEqual(ids({ ...base, age: 45, tags: ['widow'] }), ['ignwps'], 'widow sees only widow pension');
 }
+
+// No scheme made for the stated need fits: show nothing rather than unrelated schemes
+{
+  const { matchSchemes } = require('./public/match.js');
+  const p = { state: 'bihar', gender: 'F', age: 25, incomeMin: 0, occ: 'homemaker', cat: 'skip', tags: ['widow'] };
+  assert.strictEqual(matchSchemes(p, SCHEMES).length, 0, 'widow aged 25 is under the pension minimum age');
+  assert(matchSchemes({ ...p, all: true }, SCHEMES).length > 0, 'all:true still lists everything');
+}
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();
