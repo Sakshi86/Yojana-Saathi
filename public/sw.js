@@ -1,9 +1,9 @@
 // Service worker: lets Yojana Saathi open fast, install on the phone, and match schemes offline.
 // Bump VERSION whenever the app files change so phones pick up the new version.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `ys-shell-${VERSION}`;
 const DATA = 'ys-data';
-const SHELL_FILES = ['/', '/index.html', '/style.css', '/i18n.js', '/parse.js', '/match.js', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const SHELL_FILES = ['/', '/index.html', '/style.css', '/i18n.js', '/parse.js', '/match.js', '/app.js', '/home.html', '/profile.html', '/saathi.js', '/saathi.css', '/profile.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));

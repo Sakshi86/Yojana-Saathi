@@ -1,0 +1,29 @@
+/* Jan Saathi home and profile pages: reuse the Yojana look (style.css) and add module tiles and a simple form. */
+main.hub { padding: 0 16px 40px; }
+a.hbtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.brand a.hbtn { flex: none; font-size: 1.2rem; }
+
+.modules { display: flex; flex-direction: column; gap: 16px; margin: 22px 3px 18px 0; }
+.module, .profilecard { display: flex; align-items: center; gap: 14px; padding: 14px; border: 2px solid var(--ink); border-radius: 14px;
+  background: #fff; color: var(--ink); text-decoration: none; box-shadow: var(--stamp); }
+.module.live { border-left: 9px solid var(--neem); }
+.module.live:active, .profilecard:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.module.soon { opacity: .72; border-style: dashed; box-shadow: none; }
+.micon { font-size: 2rem; flex: none; }
+.mtext { flex: 1; min-width: 0; }
+.mtext b { display: block; font-size: 1.15rem; font-weight: 800; color: var(--neem); }
+.mtext small { display: block; margin-top: 2px; color: var(--muted); font-size: .92rem; line-height: 1.35; }
+.badge { flex: none; font-size: .8rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: var(--haldi-l); color: #5c4400; }
+.badge.go { background: var(--neem); color: #fff; }
+.profilecard { margin: 0 3px 14px 0; background: var(--haldi-l); border-color: var(--ink); }
+.hubnote { text-align: center; margin-top: 18px; }
+
+.pform { display: flex; flex-direction: column; gap: 16px; margin: 22px 3px 18px 0; }
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; font-weight: 700; }
+.field legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.field select, .field input[type=number] { font-size: 1.1rem; padding: 10px 12px; min-height: 52px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-weight: 600; cursor: pointer; }
+.choice input { width: 22px; height: 22px; accent-color: var(--neem); }
+.pform .btn { display: block; text-decoration: none; }
+.saved { margin: 0; min-height: 1.3em; font-weight: 800; color: var(--neem); }

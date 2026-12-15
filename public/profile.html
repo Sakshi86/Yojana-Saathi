@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <title>मेरी जानकारी · My details · Jan Saathi</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="saathi.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hrow">
+        <div class="brand"><a class="hbtn" href="/home.html" aria-label="Jan Saathi home">⌂</a><h1>मेरी जानकारी · My details</h1></div>
+        <div class="hactions"><button id="textsize" class="hbtn" type="button" aria-label="Bigger text">A+</button></div>
+      </div>
+      <p>एक बार भरें। योजना, क्लेम और घर, सब इसी से भरेंगे · Fill this once. Schemes, claims and home services all use it.</p>
+    </header>
+    <main class="hub">
+      <form id="pform" class="pform" autocomplete="off">
+        <label class="field"><span id="l-state"></span>
+          <select id="state" name="state"><option value="">—</option></select>
+        </label>
+
+        <fieldset class="field"><legend id="l-gender"></legend><div class="choices" id="gender"></div></fieldset>
+
+        <label class="field"><span id="l-age"></span>
+          <input id="age" name="age" type="number" inputmode="numeric" min="1" max="110">
+        </label>
+
+        <fieldset class="field"><legend id="l-income"></legend><div class="choices" id="income"></div></fieldset>
+
+        <label class="field"><span id="l-occ"></span>
+          <select id="occ" name="occ"><option value="">—</option></select>
+        </label>
+
+        <label class="field"><span id="l-cat"></span>
+          <select id="cat" name="cat"><option value="">—</option></select>
+        </label>
+
+        <fieldset class="field"><legend>मेरे पास ये कागज़ हैं · Documents I have</legend>
+          <p class="docs-hint">सिर्फ़ टिक करें, कोई नंबर न लिखें · Just tick. No ID numbers are asked for or kept.</p>
+          <ul class="doclist" id="docs"></ul>
+        </fieldset>
+
+        <button class="btn primary wide" type="submit">सहेजें · Save</button>
+        <p id="saved" class="saved" aria-live="polite"></p>
+        <a class="btn wide golink" href="/">योजनाएँ देखें · Find my schemes</a>
+        <button id="clear" class="btn warn wide" type="button">मेरी जानकारी मिटाएँ · Clear my details</button>
+      </form>
+      <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
+    </main>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="saathi.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

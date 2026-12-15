@@ -346,6 +346,8 @@
   function renderCards() {
     const box = $('cards'); box.innerHTML = '';
     const ticks = store.get('docs', {});
+    const mine = store.get('mydocs', {}) || {}; // documents ticked once on the Jan Saathi "My details" page
+    const has = (r, d) => { const k = r.id + ':' + d.id; return ticks[k] !== undefined ? !!ticks[k] : !!mine[d.id]; };
     S.results.slice(0, S.shown).forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'card' + (i === S.cur ? ' active' : '');
       c.innerHTML = '<h3></h3><p class="ben"></p><p class="tiny need"></p><p class="docs-hint"></p><ul class="doclist"></ul><p class="progress"></p><p class="tiny where"></p><div class="row"><span class="tiny"></span></div><div class="actions"></div>';
@@ -355,14 +357,14 @@
       c.querySelector('.docs-hint').textContent = tr('tickhint');
       const list = c.querySelector('.doclist'); const prog = c.querySelector('.progress');
       const refresh = () => {
-        const have = r.docs.filter((d) => ticks[r.id + ':' + d.id]).length;
+        const have = r.docs.filter((d) => has(r, d)).length;
         prog.textContent = have === r.docs.length ? tr('allready') : tr('ready', { a: have, b: r.docs.length });
         prog.classList.toggle('full', have === r.docs.length);
       };
       r.docs.forEach((d) => {
         const key = r.id + ':' + d.id;
         const li = document.createElement('li'); const lab = document.createElement('label');
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!ticks[key];
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = has(r, d);
         const sp = document.createElement('span'); sp.textContent = pick(d);
         li.classList.toggle('done', cb.checked);
         cb.addEventListener('change', () => { ticks[key] = cb.checked; store.set('docs', ticks); li.classList.toggle('done', cb.checked); refresh(); });
@@ -465,7 +467,19 @@
   }
 
   // ---------- start screen ----------
-  function restart() { S.profile = {}; S.showAll = false; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
+  // Jan Saathi: answers saved once on the "My details" page (profile.html) are used here, so those questions are skipped.
+  function savedProfile() {
+    const p = store.get('profile', {}), out = {};
+    if (!p || typeof p !== 'object') return out;
+    if (STATES.some((s) => s.id === p.state)) out.state = p.state;
+    if (['F', 'M', 'O'].includes(p.gender)) out.gender = p.gender;
+    if (p.age >= 1 && p.age <= 110) out.age = p.age;
+    if ([0, 100000, 300000].includes(p.incomeMin)) out.incomeMin = p.incomeMin;
+    if (['farmer', 'labourer', 'business', 'homemaker', 'student', 'other'].includes(p.occ)) out.occ = p.occ;
+    if (['SC', 'ST', 'OBC', 'General', 'Minority', 'skip'].includes(p.cat)) out.cat = p.cat;
+    return out;
+  }
+  function restart() { S.profile = savedProfile(); S.showAll = false; S.tags = []; S.hints = []; S.noCount = {}; S.rate = 1; askStep('open'); }
   function setLang(id) { newToken(); S.lang = id; store.set('lang', id); document.documentElement.lang = id; $('title').textContent = id === 'en' ? 'Yojana Saathi' : tr('title') + ' · Yojana Saathi'; $('tagline').textContent = tr('tagline'); $('note').textContent = tr('disclaimer'); restart(); }
   async function startVoice() {
     const tok = newToken();
