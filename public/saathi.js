@@ -40,7 +40,10 @@
   const saveProfile = (p) => set('profile', clean(p));
   const getDocs = () => { const d = get('mydocs', {}); return d && typeof d === 'object' ? d : {}; };
   const saveDocs = (d) => set('mydocs', d);
-  function clearAll() { try { localStorage.removeItem('ys.profile'); localStorage.removeItem('ys.mydocs'); localStorage.removeItem('ys.tracker'); } catch (e) { /* ignore */ } }
+  function clearAll() {
+    try { ['profile', 'mydocs', 'tracker', 'uploaded'].forEach((k) => localStorage.removeItem('ys.' + k)); } catch (e) { /* ignore */ }
+    return window.Wallet ? window.Wallet.clearFiles() : Promise.resolve();
+  }
 
   // One line for the home screen, e.g. "Bihar · 45 · 4 documents ready".
   function summary() {
@@ -48,7 +51,8 @@
     const parts = [];
     if (p.state) { const s = STATES.find((x) => x.id === p.state); parts.push(s ? s.hi + ' / ' + s.en : p.state); }
     if (p.age) parts.push(String(p.age));
-    const n = Object.keys(d).filter((k) => d[k]).length;
+    const up = get('uploaded', {}) || {};
+    const n = new Set(Object.keys(d).filter((k) => d[k]).concat(Object.keys(up).filter((k) => up[k] > 0))).size;
     if (n) parts.push(n + ' कागज़ तैयार · ' + n + ' documents ready');
     return parts.join(' · ');
   }

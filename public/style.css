@@ -132,3 +132,28 @@ html.big { font-size: 118%; }
   background: #fff; color: var(--neem); font-weight: 800; font-size: 1rem; text-decoration: none; border: 2px solid var(--ink); }
 .backlink:active { transform: translate(2px, 2px); }
 .backbottom { display: block; margin: 8px 3px 0 0; text-decoration: none; }
+
+/* Document wallet: upload photos or PDFs once, used by every module. Files stay in this browser. */
+.privacy { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--teal-l); color: var(--ink); font-size: .92rem; line-height: 1.4; }
+.privacy.warnbox { background: var(--haldi-l); }
+.dgroup { margin: 14px 0 2px; font-size: 1rem; color: var(--neem-d); }
+.doclist .docrow { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.doclist .docrow > label { border-bottom: 0; }
+.doclist li.docrow.done span { text-decoration: none; color: var(--ink); }
+.doclist .docrow.done > label span::after { content: ' ✓'; color: var(--neem); font-weight: 800; }
+.fbadge { margin-left: auto; font-style: normal; font-weight: 800; color: var(--neem-d); font-size: .9rem; white-space: nowrap; }
+.upacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 4px 38px; }
+.doclist .upbtn { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 2px solid var(--neem); border-radius: 12px;
+  background: #fff; color: var(--neem-d); font-weight: 700; font-size: .95rem; cursor: pointer; gap: 0; }
+.doclist .upbtn:focus-within { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.doclist .upbtn input.upin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.docrow.has-files .up-cam { border-style: dashed; }
+.upmsg { margin: 0 0 2px 38px; font-size: .9rem; color: var(--muted); }
+.upmsg:empty { display: none; }
+.files { list-style: none; margin: 0 0 4px 38px; padding: 0; }
+.files li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; margin: 4px 0; border-radius: 10px; background: var(--chuna); border: 1px solid var(--line); }
+.doclist .fname { flex: 1 1 160px; font-size: .92rem; overflow-wrap: anywhere; }
+.fbtn { min-height: 40px; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-weight: 700; font-size: .9rem; cursor: pointer; }
+.fbtn.fdel { border-color: var(--sindoor); color: var(--sindoor); }
+.viewer { position: fixed; inset: 0; z-index: 50; background: rgba(15, 18, 40, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+.viewer img { max-width: 100%; max-height: 80vh; border-radius: 8px; background: #fff; }

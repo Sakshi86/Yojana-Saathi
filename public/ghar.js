@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const P = window.Saathi;
+  const W = window.Wallet;
   const $ = (id) => document.getElementById(id);
   P.textSize();
 
@@ -86,19 +87,11 @@
       : c.body + ': ' + c.app + ', or call ' + c.phone + '. Note the complaint number you get.';
   }
 
+  let paperIds = [];
   function showDocs(ids) {
-    const mine = P.getDocs();
-    $('gdocs').innerHTML = '';
+    paperIds = ids;
     $('docscard').hidden = !ids.length;
-    ids.forEach((id) => {
-      const d = P.EXTRA_DOCS[id] || { hi: 'आधार', en: 'Aadhaar card' };
-      const li = document.createElement('li'); const lab = document.createElement('label');
-      const box = document.createElement('input'); box.type = 'checkbox'; box.checked = !!mine[id];
-      box.addEventListener('change', () => { mine[id] = box.checked; P.saveDocs(mine); li.classList.toggle('done', box.checked); });
-      const sp = document.createElement('span'); sp.textContent = d.hi + ' · ' + d.en;
-      li.classList.toggle('done', box.checked);
-      lab.appendChild(box); lab.appendChild(sp); li.appendChild(lab); $('gdocs').appendChild(li);
-    });
+    W.checklist($('gdocs'), $('gprog'), ids.map((id) => [id, W.label(id)]));
   }
 
   let saveInfo = null;
@@ -147,6 +140,7 @@
 
   $('letter').addEventListener('input', () => { $('wa').href = P.waLink($('letter').value); });
   $('listen').addEventListener('click', () => P.speak($('ans-hi').textContent, 'hi-IN'));
+  $('sendp').addEventListener('click', () => W.send($('ltitle').textContent.split(' · ').pop(), $('letter').value, paperIds, $('saved')));
   $('copy').addEventListener('click', () => P.copyText($('letter').value).then((ok) => {
     if (!ok) $('letter').select();
     $('saved').textContent = ok ? 'कॉपी हो गया ✓ · Copied' : 'टेक्स्ट चुना गया है, कॉपी करें · Text selected, copy it now';
