@@ -124,3 +124,8 @@ html.big { font-size: 118%; }
 @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
 @media (min-width: 560px) { #prompt { font-size: 1.65rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* clear way back to the Jan Saathi home screen on every module page */
+.backlink { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 12px; min-height: 40px; border-radius: 10px;
+  background: #fff; color: var(--neem); font-weight: 800; font-size: 1rem; text-decoration: none; border: 2px solid var(--ink); }
+.backlink:active { transform: translate(2px, 2px); }
+.backbottom { display: block; margin: 8px 3px 0 0; text-decoration: none; }
