@@ -9,7 +9,7 @@ a.hbtn { display: inline-flex; align-items: center; justify-content: center; tex
 .module.live { border-left: 9px solid var(--neem); }
 .module.live:active, .profilecard:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .module.soon { opacity: .72; border-style: dashed; box-shadow: none; }
-.micon { font-size: 2rem; flex: none; }
+.micon { font-size: 1.9rem; flex: none; width: 54px; height: 54px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--teal-l); }
 .mtext { flex: 1; min-width: 0; }
 .mtext b { display: block; font-size: 1.15rem; font-weight: 800; color: var(--neem); }
 .mtext small { display: block; margin-top: 2px; color: var(--muted); font-size: .92rem; line-height: 1.35; }
@@ -51,3 +51,23 @@ a.btn.read { display: inline-flex; align-items: center; text-decoration: none; }
 .openitems .it small.due { color: var(--sindoor); font-weight: 700; }
 .openitems button { flex: none; min-height: 42px; font-size: .9rem; padding: 4px 10px; }
 @media (max-width: 380px) { .grid2, .tabs { grid-template-columns: 1fr; } }
+
+/* each module gets its own accent colour on the home screen */
+.module.m-yojana { border-left-color: var(--neem); background: linear-gradient(90deg, var(--teal-l), #fff 45%); }
+.module.m-claim { border-left-color: var(--rose); background: linear-gradient(90deg, var(--rose-l), #fff 45%); }
+.module.m-claim .micon { background: var(--rose-l); }
+.module.m-claim .mtext b { color: var(--rose); }
+.module.m-claim .badge.go { background: var(--rose); }
+.module.m-ghar { border-left-color: var(--indigo); background: linear-gradient(90deg, var(--indigo-l), #fff 45%); }
+.module.m-ghar .micon { background: var(--indigo-l); }
+.module.m-ghar .mtext b { color: var(--indigo); }
+.module.m-ghar .badge.go { background: var(--indigo); }
+.profilecard .micon { background: #fff; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hello b { background: linear-gradient(90deg, var(--neem), var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+/* module pages carry their accent on cards */
+body.claim .card { border-left-color: var(--rose); }
+body.claim .card h3 { color: var(--rose); }
+body.ghar .card { border-left-color: var(--indigo); }
+body.ghar .card h3 { color: var(--indigo); }
