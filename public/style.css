@@ -3,8 +3,11 @@
    a torana (door garland) edge under the header, and a conversation layout: the app speaks in a green
    bubble on the left, your words appear in a yellow bubble on the right. High contrast for bright sun. */
 :root {
-  --neem: #0f5e3a; --neem-d: #0a4129; --haldi: #f2a81d; --haldi-l: #fdeebd; --chuna: #f4f7f1;
-  --ink: #17203f; --muted: #4f5a74; --sindoor: #c62828; --line: #d3dccf; --card: #fff;
+  /* Peacock and marigold palette: deep peacock teal, warm marigold, rose and indigo accents on a warm cream page.
+     White on peacock is about 6:1 and ink on cream about 14:1, so text stays easy to read in sunlight. */
+  --neem: #0b6e69; --neem-d: #08504c; --haldi: #f59e0b; --haldi-l: #ffecc4; --chuna: #fff8f0;
+  --ink: #1f2340; --muted: #555b73; --sindoor: #c0392b; --line: #eadfce; --card: #fff;
+  --rose: #ad1457; --rose-l: #fde4ee; --indigo: #3949ab; --indigo-l: #e5e8fa; --teal-l: #dff3f1;
   --stamp: 3px 3px 0 var(--ink);
 }
 * { box-sizing: border-box; }
@@ -15,7 +18,7 @@ button, input { font: inherit; }
 :focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
 
 /* header with torana edge */
-header { position: relative; background: var(--neem); color: #fff; padding: 14px 16px 6px; margin-bottom: 10px; }
+header { position: relative; background: radial-gradient(circle at 88% -30%, rgba(255,214,120,.35), transparent 55%), var(--neem); color: #fff; padding: 14px 16px 6px; margin-bottom: 10px; }
 header::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px;
   background: conic-gradient(from 135deg at 50% 0, transparent 90deg, var(--neem) 0) 0 0 / 24px 12px repeat-x; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -92,7 +95,7 @@ main { flex: 1; padding: 0 16px 230px; }
 
 /* the microphone: the one loud thing on the screen */
 footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; text-align: center; pointer-events: none;
-  background: linear-gradient(rgba(244,247,241,0), var(--chuna) 45%); }
+  background: linear-gradient(rgba(255,248,240,0), var(--chuna) 45%); }
 footer > * { pointer-events: auto; }
 main:not(.start) ~ footer .mic { width: 68px; height: 68px; }
 main:not(.start) ~ footer { padding-top: 34px; }
@@ -100,9 +103,9 @@ main:not(.start) ~ footer { padding-top: 34px; }
 .mic:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .mic::before, .mic::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--sindoor); opacity: 0; pointer-events: none; }
 /* a round voice orb with fluid colour swirling inside: calm when idle, livelier while listening, liveliest while the app talks */
-.mic { --base: var(--haldi); --c1: #ffe08a; --c2: #e08a00; --c3: #fff3c4; --speed: 9s; --amp: 7; background: var(--base); overflow: visible; }
+.mic { --base: var(--haldi); --c1: #ffd27a; --c2: #e07b00; --c3: #fff1cf; --speed: 9s; --amp: 7; background: var(--base); overflow: visible; }
 .mic.listening { --base: var(--sindoor); --c1: #ff7a59; --c2: #8e1111; --c3: #ffd0c4; --speed: 3.2s; --amp: 16; }
-.mic.speaking { --base: var(--neem); --c1: #4fd18b; --c2: #0a4129; --c3: #f2a81d; --speed: 1.9s; --amp: 22; }
+.mic.speaking { --base: var(--neem); --c1: #5fd3c8; --c2: #08504c; --c3: #f59e0b; --speed: 1.9s; --amp: 22; }
 .mic .orb { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--base); }
 .mic .orb i { position: absolute; width: 78%; height: 78%; filter: blur(7px); opacity: .95; border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%; transition: background .4s; will-change: transform, border-radius; }
 .mic .orb i:nth-child(1) { left: -12%; top: -12%; background: var(--c1); animation: fluid1 var(--speed) ease-in-out infinite alternate; }
@@ -124,3 +127,8 @@ html.big { font-size: 118%; }
 @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
 @media (min-width: 560px) { #prompt { font-size: 1.65rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* clear way back to the Jan Saathi home screen on every module page */
+.backlink { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 12px; min-height: 40px; border-radius: 10px;
+  background: #fff; color: var(--neem); font-weight: 800; font-size: 1rem; text-decoration: none; border: 2px solid var(--ink); }
+.backlink:active { transform: translate(2px, 2px); }
+.backbottom { display: block; margin: 8px 3px 0 0; text-decoration: none; }
