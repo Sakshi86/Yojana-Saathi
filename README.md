@@ -17,6 +17,15 @@ Without Docker: `node server.js` (Node 18+, no npm install needed). Tests: `node
 
 The app also runs on Vercel with no settings to change: `public/` is served as the website and the files in `api/` are serverless functions that call the same code as `server.js`. Import the GitHub repo at vercel.com/new and click Deploy. Every push to `main` updates the live site.
 
+## Jan Saathi (preview)
+
+Yojana Saathi is the first module of Jan Saathi, one voice helper for government schemes, health insurance claims and property tax.
+
+- `/home.html` is the Jan Saathi home screen with three modules: Schemes (this app, live), Health claim (coming soon) and Home and city services (coming soon).
+- `/profile.html` is "My details and documents". People fill in their state, gender, age, income, work and category once, and tick which papers they have. No ID numbers are asked for, and everything stays in the phone's storage.
+- The Schemes flow reads that saved profile, so questions already answered are skipped, and documents ticked there show as ready on each scheme card.
+- The ⌂ button in the Schemes header opens the Jan Saathi home screen. `/` still opens the Schemes flow directly.
+
 ## Wispr Flow voice input (optional)
 
 Set `WISPR_API_KEY` (in Vercel: Project → Settings → Environment Variables, then redeploy) and the app listens with [Wispr Flow](https://wisprflow.ai) instead of the browser's speech recognition. The browser records each answer as 16 kHz audio and sends it to `/api/transcribe`, which forwards it to Wispr Flow with the chosen language and a list of scheme and state names. The key stays on the server. Voice then also works in browsers without Chrome's speech recognition, such as Firefox.

@@ -25,6 +25,7 @@ header h1 { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
 header p { margin: 6px 0 8px; font-size: .92rem; opacity: .92; }
 .hactions { display: flex; gap: 6px; flex-shrink: 0; }
 .hbtn { color: #fff; font-weight: 800; background: transparent; border: 2px solid rgba(255,255,255,.8); border-radius: 10px; padding: 6px 10px; min-height: 40px; cursor: pointer; }
+a.hbtn { display: inline-flex; align-items: center; text-decoration: none; }
 .hbtn[hidden], .offline[hidden] { display: none; }
 .hbtn.install { background: var(--haldi); border-color: var(--haldi); color: var(--ink); }
 .offline { margin: 4px 0 8px; background: var(--haldi-l); color: #5c4400; border-radius: 8px; padding: 6px 10px; font-size: .9rem; }
