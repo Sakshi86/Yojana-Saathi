@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Claim Saathi: understand why a health insurance claim was turned down or cut, and draft the appeal.">
+  <title>क्लेम साथी · Health claim · Jan Saathi</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="saathi.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hrow">
+        <div class="brand"><a class="hbtn" href="/" aria-label="Jan Saathi home">⌂</a><h1>क्लेम साथी · Health claim</h1></div>
+        <div class="hactions"><button id="textsize" class="hbtn" type="button" aria-label="Bigger text">A+</button></div>
+      </div>
+      <p>क्लेम रुका, कटा या नामंज़ूर? वजह समझें और जवाब का पत्र तैयार करें · Claim refused or cut? See why, and get your reply letter ready.</p>
+    </header>
+    <main class="hub">
+      <form id="cform" class="pform" autocomplete="off">
+        <fieldset class="field"><legend>1. बीमा कहाँ से है? · Where is the cover from?</legend><div class="choices" id="cover"></div></fieldset>
+        <fieldset class="field"><legend>2. क्या हुआ? · What happened?</legend><div class="choices" id="what"></div></fieldset>
+        <fieldset class="field"><legend>3. पत्र में क्या वजह लिखी है? · What reason does the letter give?</legend><div class="choices" id="reason"></div></fieldset>
+        <fieldset class="field" id="yearsbox"><legend>4. बिना रुके कितने साल से बीमा है? · Years covered without a break</legend>
+          <p class="docs-hint">पुरानी पॉलिसी से पोर्ट की हो तो वो साल भी जोड़ें · Count years on an earlier policy you moved from.</p>
+          <div class="choices" id="years"></div></fieldset>
+
+        <fieldset class="field"><legend>5. पत्र के लिए (चाहें तो) · For the letter (optional)</legend>
+          <p class="docs-hint">पॉलिसी या क्लेम नंबर यहाँ न लिखें, पत्र में खुद भरें · Don't type policy or claim numbers here; fill them into the letter yourself.</p>
+          <div class="grid2">
+            <label class="mini">मरीज़ का नाम · Patient's name<input id="patient" type="text" maxlength="60"></label>
+            <label class="mini">बीमा कंपनी · Insurance company<input id="insurer" type="text" maxlength="60"></label>
+            <label class="mini">अस्पताल · Hospital<input id="hospital" type="text" maxlength="80"></label>
+            <label class="mini">भर्ती की तारीख़ · Admission date<input id="admit" type="date"></label>
+            <label class="mini">क्लेम की रकम ₹ · Amount claimed ₹<input id="claimed" type="number" inputmode="numeric" min="0"></label>
+            <label class="mini">मिली रकम ₹ · Amount paid ₹<input id="paid" type="number" inputmode="numeric" min="0"></label>
+          </div>
+        </fieldset>
+
+        <button class="btn primary wide" type="submit">समझाएँ और पत्र बनाएँ · Explain and draft my letter</button>
+        <p id="err" class="progress" aria-live="polite"></p>
+      </form>
+
+      <section id="result" hidden>
+        <div class="card">
+          <h3>वजह का मतलब · What this means</h3>
+          <p id="why-hi" class="ben"></p>
+          <p id="why-en"></p>
+          <p class="need">आपकी सबसे मज़बूत बात · Your strongest point</p>
+          <p id="point"></p>
+          <div class="actions"><button id="listen" class="btn read" type="button">🔊 सुनें · Listen</button></div>
+        </div>
+
+        <div class="card">
+          <h3>ये कागज़ साथ रखें · Keep these papers ready</h3>
+          <p class="docs-hint">"मेरी जानकारी" में टिक किए कागज़ पहले से ✓ हैं · Papers ticked in My details show as ✓.</p>
+          <ul class="doclist" id="cdocs"></ul>
+          <p id="cprog" class="progress"></p>
+        </div>
+
+        <div class="card">
+          <h3>आपका पत्र · Your letter</h3>
+          <p class="docs-hint">[ ] वाली जगह खुद भरें, फिर भेजें · Fill the [ ] gaps yourself, then send it.</p>
+          <textarea id="letter" class="letter" rows="16" spellcheck="false"></textarea>
+          <div class="actions">
+            <button id="copy" class="btn read" type="button">कॉपी · Copy</button>
+            <a id="wa" class="btn read" target="_blank" rel="noopener">WhatsApp</a>
+            <a id="mail" class="btn read">ईमेल · Email</a>
+            <button id="save" class="btn read" type="button">मेरी सूची में रखें · Save to my list</button>
+          </div>
+          <p id="saved" class="saved" aria-live="polite"></p>
+        </div>
+
+        <div class="card">
+          <h3>बात न बने तो · If they don't fix it</h3>
+          <ol class="ladder" id="ladder"></ol>
+        </div>
+        <p class="note">यह सामान्य जानकारी है, कानूनी सलाह नहीं। नियम दिसंबर 2026 तक के हैं · General guidance, not legal advice. Rules as of December 2026.</p>
+      </section>
+      <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
+    </main>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="saathi.js"></script>
+  <script src="claim.js"></script>
+</body>
+</html>

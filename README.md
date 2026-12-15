@@ -23,6 +23,9 @@ Yojana Saathi is the first module of Jan Saathi, one voice helper for government
 
 - `/` is the Jan Saathi home screen with three modules: Schemes, Health claim and Home and city services. `/home.html` redirects there.
 - `/yojana.html` is the Schemes flow (Yojana Saathi).
+- `/claim.html` is Claim Saathi: pick the cover, what happened and the reason on the insurer's letter, and it explains the reason in Hindi and English, lists the papers to keep ready, drafts the appeal letter (copy, WhatsApp or email) and shows the escalation path (insurer's grievance officer, IRDAI Bima Bharosa, Insurance Ombudsman; 14555 for Ayushman Bharat). The rules it quotes are IRDAI's as of December 2026.
+- `/ghar.html` is Ghar Saathi: property tax help (how to pay, a wrong bill, changing the owner's name, old dues) with a ready letter, and civic complaints (garbage, street light, water, pothole, drain, mosquitoes) with a complaint text and where to send it. Mumbai, Delhi and Bengaluru have their own helplines and apps; other cities get general guidance.
+- Letters and complaints can be saved to "My open items" on the home screen, with a date to check back.
 - `/profile.html` is "My details and documents". People fill in their state, gender, age, income, work and category once, and tick which papers they have. No ID numbers are asked for, and everything stays in the phone's storage.
 - The Schemes flow reads that saved profile, so questions already answered are skipped, and documents ticked there show as ready on each scheme card.
 - The ⌂ button in each module's header opens the Jan Saathi home screen.

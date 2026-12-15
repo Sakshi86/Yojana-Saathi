@@ -27,3 +27,27 @@ a.hbtn { display: inline-flex; align-items: center; justify-content: center; tex
 .choice input { width: 22px; height: 22px; accent-color: var(--neem); }
 .pform .btn { display: block; text-decoration: none; }
 .saved { margin: 0; min-height: 1.3em; font-weight: 800; color: var(--neem); }
+
+/* Claim and Home modules: small text fields, the letter box, tabs and the step lists */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mini { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 700; }
+.mini input, .textin { font-size: 1.05rem; padding: 8px 10px; min-height: 48px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 500; }
+.letter { width: 100%; font: 500 .98rem/1.45 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 2px solid var(--ink); border-radius: 12px; background: #fffdf5; color: var(--ink); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ladder, .steps-list { margin: 6px 0; padding-left: 22px; }
+.ladder li, .steps-list li { margin: 6px 0; font-size: 1rem; }
+a.btn.read { display: inline-flex; align-items: center; text-decoration: none; }
+#result .card h3 { font-size: 1.15rem; }
+.choice[hidden], .field[hidden], .card[hidden] { display: none; }
+
+/* Home: open items saved from the modules */
+.openitems { margin: 0 3px 14px 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: var(--stamp); }
+.openitems h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--neem); }
+.openitems ul { list-style: none; margin: 0; padding: 0; }
+.openitems li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.openitems li:first-child { border-top: 0; }
+.openitems .it { flex: 1; min-width: 0; }
+.openitems .it small { display: block; color: var(--muted); }
+.openitems .it small.due { color: var(--sindoor); font-weight: 700; }
+.openitems button { flex: none; min-height: 42px; font-size: .9rem; padding: 4px 10px; }
+@media (max-width: 380px) { .grid2, .tabs { grid-template-columns: 1fr; } }

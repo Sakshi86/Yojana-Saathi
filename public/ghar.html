@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d3b">
+  <meta name="description" content="Ghar Saathi: property tax help and civic complaints, ready to send.">
+  <title>घर साथी · Home and city · Jan Saathi</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="saathi.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hrow">
+        <div class="brand"><a class="hbtn" href="/" aria-label="Jan Saathi home">⌂</a><h1>घर साथी · Home and city</h1></div>
+        <div class="hactions"><button id="textsize" class="hbtn" type="button" aria-label="Bigger text">A+</button></div>
+      </div>
+      <p>प्रॉपर्टी टैक्स के सवाल और नगर शिकायत, भेजने लायक तैयार · Property tax questions and city complaints, ready to send.</p>
+    </header>
+    <main class="hub">
+      <form id="gform" class="pform" autocomplete="off">
+        <fieldset class="field"><legend>आपका शहर · Your city</legend><div class="choices" id="city"></div></fieldset>
+        <div class="tabs" role="tablist">
+          <button type="button" class="btn sel" id="tab-tax" role="tab" aria-selected="true">🏠 प्रॉपर्टी टैक्स · Property tax</button>
+          <button type="button" class="btn" id="tab-fix" role="tab" aria-selected="false">🚧 शिकायत · Complaint</button>
+        </div>
+
+        <div id="pane-tax">
+          <fieldset class="field"><legend>क्या जानना है? · What do you need?</legend><div class="choices" id="taxq"></div></fieldset>
+          <div class="grid2">
+            <label class="mini">मालिक का नाम · Owner's name<input id="owner" type="text" maxlength="60"></label>
+            <label class="mini">मोहल्ला / वार्ड · Locality or ward<input id="locality" type="text" maxlength="80"></label>
+          </div>
+        </div>
+
+        <div id="pane-fix" hidden>
+          <fieldset class="field"><legend>समस्या क्या है? · What is the problem?</legend><div class="choices" id="issue"></div></fieldset>
+          <label class="field">कहाँ? गली, पास की जगह · Where? Street and a landmark<input id="where" class="textin" type="text" maxlength="120"></label>
+          <fieldset class="field"><legend>कब से? · Since when?</legend><div class="choices" id="since"></div></fieldset>
+        </div>
+
+        <button class="btn primary wide" type="submit">जवाब और पत्र तैयार करें · Get the answer and the letter</button>
+        <p id="err" class="progress" aria-live="polite"></p>
+      </form>
+
+      <section id="result" hidden>
+        <div class="card">
+          <h3 id="rtitle"></h3>
+          <p id="ans-hi" class="ben"></p>
+          <ul class="steps-list" id="ans-steps"></ul>
+          <p class="need">कहाँ करें · Where to do it</p>
+          <p id="where-txt" class="where"></p>
+          <div class="actions"><button id="listen" class="btn read" type="button">🔊 सुनें · Listen</button></div>
+        </div>
+        <div class="card" id="docscard">
+          <h3>ये कागज़ साथ रखें · Keep these papers ready</h3>
+          <ul class="doclist" id="gdocs"></ul>
+        </div>
+        <div class="card" id="lettercard">
+          <h3 id="ltitle">आपका पत्र · Your letter</h3>
+          <p class="docs-hint">[ ] वाली जगह खुद भरें · Fill the [ ] gaps yourself.</p>
+          <textarea id="letter" class="letter" rows="12" spellcheck="false"></textarea>
+          <div class="actions">
+            <button id="copy" class="btn read" type="button">कॉपी · Copy</button>
+            <a id="wa" class="btn read" target="_blank" rel="noopener">WhatsApp</a>
+            <button id="save" class="btn read" type="button">मेरी सूची में रखें · Save to my list</button>
+          </div>
+          <p id="saved" class="saved" aria-live="polite"></p>
+        </div>
+        <p class="note">नंबर, ऐप और नियम बदलते रहते हैं; भेजने या पैसे भरने से पहले नगर निगम की वेबसाइट पर देख लें · Helplines, apps and rules change; check your city's official site before you file or pay.</p>
+      </section>
+      <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
+    </main>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="saathi.js"></script>
+  <script src="ghar.js"></script>
+</body>
+</html>

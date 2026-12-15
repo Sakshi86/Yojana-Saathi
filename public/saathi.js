@@ -19,6 +19,8 @@
     policy: { en: 'Health insurance policy or card', hi: 'स्वास्थ्य बीमा पॉलिसी या कार्ड' },
     bills: { en: 'Hospital bills and discharge papers', hi: 'अस्पताल के बिल और डिस्चार्ज कागज़' },
     proptax: { en: 'Last property tax receipt', hi: 'पिछली प्रॉपर्टी टैक्स रसीद' },
+    rejection: { en: 'Claim rejection or settlement letter', hi: 'क्लेम नामंज़ूरी या भुगतान का पत्र' },
+    deed: { en: 'Sale deed, allotment letter or will', hi: 'रजिस्ट्री, अलॉटमेंट पत्र या वसीयत' },
   };
 
   // Keep only known fields with sensible values, so a bad saved value never breaks the voice flow.
@@ -38,7 +40,7 @@
   const saveProfile = (p) => set('profile', clean(p));
   const getDocs = () => { const d = get('mydocs', {}); return d && typeof d === 'object' ? d : {}; };
   const saveDocs = (d) => set('mydocs', d);
-  function clearAll() { try { localStorage.removeItem('ys.profile'); localStorage.removeItem('ys.mydocs'); } catch (e) { /* ignore */ } }
+  function clearAll() { try { localStorage.removeItem('ys.profile'); localStorage.removeItem('ys.mydocs'); localStorage.removeItem('ys.tracker'); } catch (e) { /* ignore */ } }
 
   // One line for the home screen, e.g. "Bihar · 45 · 4 documents ready".
   function summary() {
@@ -51,8 +53,50 @@
     return parts.join(' · ');
   }
 
+  // "My open items": letters and complaints saved from the Claim and Home modules, with a follow-up date.
+  const getItems = () => { const a = get('tracker', []); return Array.isArray(a) ? a.filter((x) => x && x.id && x.title) : []; };
+  const today = (plus) => { const d = new Date(); d.setDate(d.getDate() + (plus || 0)); return d.toISOString().slice(0, 10); };
+  function addItem(it) {
+    const items = getItems();
+    items.unshift({ id: Date.now().toString(36), module: it.module, icon: it.icon || '•', title: String(it.title).slice(0, 140),
+      created: today(), follow: today(it.followDays || 7), done: false });
+    set('tracker', items.slice(0, 50));
+  }
+  function setDone(id, done) { set('tracker', getItems().map((x) => (x.id === id ? Object.assign({}, x, { done: !!done }) : x))); }
+
+  // Small helpers the module pages share.
+  function chips(boxId, name, items) {
+    const box = document.getElementById(boxId);
+    items.forEach(([value, text]) => {
+      const lab = document.createElement('label'); lab.className = 'choice';
+      const inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = value;
+      const sp = document.createElement('span'); sp.textContent = text;
+      lab.appendChild(inp); lab.appendChild(sp); box.appendChild(lab);
+    });
+  }
+  const picked = (name) => { const el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => false);
+    return Promise.resolve(false);
+  }
+  function speak(text, lang) {
+    if (!('speechSynthesis' in window)) return false;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang || 'hi-IN'; u.rate = 0.95;
+    window.speechSynthesis.speak(u); return true;
+  }
+  const waLink = (text) => 'https://wa.me/?text=' + encodeURIComponent(text);
+  const mailLink = (subject, body) => 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  function textSize() {
+    const root = document.documentElement;
+    if (get('big', false)) root.classList.add('big');
+    const b = document.getElementById('textsize');
+    if (b) b.addEventListener('click', () => set('big', root.classList.toggle('big')));
+  }
+
   // Bilingual label "हिन्दी · English" from the app's interface text.
   const both = (key) => (I18N.hi[key] && I18N.hi[key] !== I18N.en[key] ? I18N.hi[key] + ' · ' : '') + I18N.en[key];
 
-  window.Saathi = { get, set, FIELDS, INCOME, GENDERS, OCCS, CATS, EXTRA_DOCS, clean, getProfile, saveProfile, getDocs, saveDocs, clearAll, summary, both };
+  window.Saathi = { get, set, FIELDS, INCOME, GENDERS, OCCS, CATS, EXTRA_DOCS, clean, getProfile, saveProfile, getDocs, saveDocs, clearAll, summary, both,
+    getItems, addItem, setDone, today, chips, picked, copyText, speak, waLink, mailLink, textSize };
 })();

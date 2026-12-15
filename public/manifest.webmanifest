@@ -18,6 +18,8 @@
   ],
   "shortcuts": [
     { "name": "Find my schemes", "short_name": "Start", "url": "/yojana.html?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Jan Saathi home", "short_name": "Jan Saathi", "url": "/?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Jan Saathi home", "short_name": "Jan Saathi", "url": "/?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Health claim help", "short_name": "Claim", "url": "/claim.html?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Property tax and complaints", "short_name": "Home and city", "url": "/ghar.html?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

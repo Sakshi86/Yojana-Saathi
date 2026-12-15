@@ -32,17 +32,22 @@
           <span class="mtext"><b>योजना · Schemes</b><small>सरकारी योजनाएँ जो आपको मिल सकती हैं · Government schemes you may get</small></span>
           <span class="badge go">शुरू करें · Start</span>
         </a>
-        <div class="module soon" aria-disabled="true">
+        <a class="module live" href="/claim.html">
           <span class="micon" aria-hidden="true">🏥</span>
           <span class="mtext"><b>क्लेम · Health claim</b><small>स्वास्थ्य बीमा क्लेम रुका या कटा? हम समझाएँगे · Claim rejected or cut? We explain why and draft the reply</small></span>
-          <span class="badge">जल्द · Soon</span>
-        </div>
-        <div class="module soon" aria-disabled="true">
+          <span class="badge go">शुरू करें · Start</span>
+        </a>
+        <a class="module live" href="/ghar.html">
           <span class="micon" aria-hidden="true">🏠</span>
           <span class="mtext"><b>घर · Home and city</b><small>प्रॉपर्टी टैक्स और नगर शिकायत · Property tax questions and civic complaints</small></span>
-          <span class="badge">जल्द · Soon</span>
-        </div>
+          <span class="badge go">शुरू करें · Start</span>
+        </a>
       </nav>
+
+      <section class="openitems" id="openitems" hidden>
+        <h2>मेरे खुले काम · My open items</h2>
+        <ul id="items"></ul>
+      </section>
 
       <a class="profilecard" href="/profile.html">
         <span class="micon" aria-hidden="true">🗂️</span>
@@ -58,11 +63,30 @@
     (function () {
       'use strict';
       var P = window.Saathi;
-      var root = document.documentElement;
-      if (P.get('big', false)) root.classList.add('big');
-      document.getElementById('textsize').addEventListener('click', function () { P.set('big', root.classList.toggle('big')); });
+      P.textSize();
       var s = P.summary();
       if (s) document.getElementById('psummary').textContent = s;
+      function drawItems() {
+        var list = P.getItems().filter(function (x) { return !x.done; });
+        var box = document.getElementById('items');
+        box.innerHTML = '';
+        document.getElementById('openitems').hidden = !list.length;
+        var now = P.today();
+        list.forEach(function (it) {
+          var li = document.createElement('li');
+          var ic = document.createElement('span'); ic.textContent = it.icon; ic.setAttribute('aria-hidden', 'true');
+          var t = document.createElement('span'); t.className = 'it'; t.textContent = it.title;
+          var sm = document.createElement('small');
+          var due = it.follow <= now;
+          sm.className = due ? 'due' : '';
+          sm.textContent = (due ? 'आज पता करें · Check on it today' : 'पता करें · Check on ' + it.follow);
+          t.appendChild(sm);
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'हो गया · Done';
+          b.addEventListener('click', function () { P.setDone(it.id, true); drawItems(); });
+          li.appendChild(ic); li.appendChild(t); li.appendChild(b); box.appendChild(li);
+        });
+      }
+      drawItems();
       if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
     })();
   </script>
