@@ -36,12 +36,13 @@
   const langCode = (id) => LANGS.find((l) => l.id === (id || S.lang)).code;
   const setPrompt = (t) => { $('prompt').textContent = t; };
   const setStatus = (t) => { $('status').textContent = t || ''; };
-  // Red mic = listening. A line under the mic says "Speak now" in the chosen language.
+  // The round orb: red and pulsing = listening, green and rippling = the app is talking. A line under it says "Speak now".
   const setMic = (on) => {
     $('mic').classList.toggle('listening', !!on);
     const h = $('speakhint'); h.hidden = !on;
-    if (on) h.textContent = '🎤 ' + (S.mode === 'start' ? I18N.hi.speaknow + ' · ' + I18N.en.speaknow : tr('speaknow')); // language not chosen yet: show both
+    if (on) h.textContent = (S.mode === 'start' ? I18N.hi.speaknow + ' · ' + I18N.en.speaknow : tr('speaknow')); // language not chosen yet: show both
   };
+  const setSpeaking = (on) => { $('mic').classList.toggle('speaking', !!on); };
   const stateName = (id) => { const st = STATES.find((x) => x.id === id); return st ? (st[S.lang] || (S.lang === 'en' || S.lang === 'ta' ? st.en : st.hi)) : id; };
 
   // ---------- speech out ----------
@@ -57,8 +58,9 @@
       const v = voices.find((x) => x.lang === code) || voices.find((x) => x.lang.slice(0, 2) === code.slice(0, 2));
       if (v) u.voice = v;
       let done = false, timer;
-      const fin = () => { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+      const fin = () => { if (!done) { done = true; clearTimeout(timer); setSpeaking(false); resolve(); } };
       u.onend = fin; u.onerror = fin;
+      setSpeaking(true);
       timer = setTimeout(fin, Math.max(2500, text.length * 130) / S.rate);
       speechSynthesis.speak(u);
     });
@@ -202,6 +204,7 @@
   function newToken() {
     S.token += 1;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    setSpeaking(false);
     if (S.rec) { try { S.rec.abort(); } catch (e) { /* ignore */ } }
     setMic(false);
     return S.token;
@@ -484,7 +487,7 @@
     const saved = LANGS.find((l) => l.id === store.get('lang', null));
     const list = [];
     if (saved) list.push(btn('▶ ' + saved.name, () => setLang(saved.id), 'primary wide')); // returning user: one tap to continue
-    list.push(btn('🎤 ' + I18N.hi.start + ' · Start', startVoice, saved ? 'wide' : 'primary wide'));
+    list.push(btn(I18N.hi.start + ' · Start', startVoice, saved ? 'wide' : 'primary wide'));
     opts(list.concat(LANGS.map((l) => btn(l.name, () => setLang(l.id)))));
   }
 

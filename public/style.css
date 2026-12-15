@@ -93,20 +93,30 @@ main { flex: 1; padding: 0 16px 230px; }
 footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; text-align: center; pointer-events: none;
   background: linear-gradient(rgba(244,247,241,0), var(--chuna) 45%); }
 footer > * { pointer-events: auto; }
-main:not(.start) ~ footer .mic { width: 68px; height: 68px; font-size: 1.8rem; }
+main:not(.start) ~ footer .mic { width: 68px; height: 68px; }
 main:not(.start) ~ footer { padding-top: 34px; }
-.mic { position: relative; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--ink); background: var(--haldi); font-size: 2.3rem; line-height: 1; cursor: pointer; box-shadow: var(--stamp); }
+.mic { position: relative; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--ink); background: var(--haldi); padding: 0; cursor: pointer; box-shadow: var(--stamp); transition: background .25s; }
 .mic:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .mic::before, .mic::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--sindoor); opacity: 0; pointer-events: none; }
+/* a plain round voice orb, no icon: it breathes when idle, pulses while the app listens, ripples while it talks */
+.mic .orb { position: absolute; inset: 27%; border-radius: 50%; background: var(--ink); animation: breathe 3s ease-in-out infinite; }
 .mic.listening { background: var(--sindoor); }
+.mic.listening .orb { background: #fff; animation: listenpulse 1.1s ease-in-out infinite; }
 .mic.listening::before { animation: ring 1.6s ease-out infinite; }
 .mic.listening::after { animation: ring 1.6s ease-out .8s infinite; }
+.mic.speaking { background: var(--neem); }
+.mic.speaking .orb { background: #fff; animation: talk .9s ease-in-out infinite; }
+.mic.speaking::before { border-color: var(--neem); animation: ring 1.2s ease-out infinite; }
+.mic.speaking::after { border-color: var(--neem); animation: ring 1.2s ease-out .6s infinite; }
 .speakhint { margin: 8px 0 0; font-size: 1.25rem; font-weight: 800; color: var(--sindoor); }
 .speakhint[hidden] { display: none; }
 .note { margin: 6px 0 0; font-size: .78rem; color: var(--muted); }
 
 html.big { font-size: 118%; }
 @keyframes ring { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes breathe { 0%, 100% { transform: scale(.8); } 50% { transform: scale(1); } }
+@keyframes listenpulse { 0%, 100% { transform: scale(.75); } 50% { transform: scale(1.25); } }
+@keyframes talk { 0%, 100% { transform: scale(.8); } 20% { transform: scale(1.2); } 40% { transform: scale(.9); } 60% { transform: scale(1.3); } 80% { transform: scale(.85); } }
 @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
 @media (min-width: 560px) { #prompt { font-size: 1.65rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
