@@ -98,14 +98,17 @@ main:not(.start) ~ footer { padding-top: 34px; }
 .mic { position: relative; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--ink); background: var(--haldi); padding: 0; cursor: pointer; box-shadow: var(--stamp); transition: background .25s; }
 .mic:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .mic::before, .mic::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--sindoor); opacity: 0; pointer-events: none; }
-/* a plain round voice orb, no icon: it breathes when idle, pulses while the app listens, ripples while it talks */
-.mic .orb { position: absolute; inset: 27%; border-radius: 50%; background: var(--ink); animation: breathe 3s ease-in-out infinite; }
-.mic.listening { background: var(--sindoor); }
-.mic.listening .orb { background: #fff; animation: listenpulse 1.1s ease-in-out infinite; }
+/* a round voice orb with fluid colour swirling inside: calm when idle, livelier while listening, liveliest while the app talks */
+.mic { --base: var(--haldi); --c1: #ffe08a; --c2: #e08a00; --c3: #fff3c4; --speed: 9s; --amp: 7; background: var(--base); overflow: visible; }
+.mic.listening { --base: var(--sindoor); --c1: #ff7a59; --c2: #8e1111; --c3: #ffd0c4; --speed: 3.2s; --amp: 16; }
+.mic.speaking { --base: var(--neem); --c1: #4fd18b; --c2: #0a4129; --c3: #f2a81d; --speed: 1.9s; --amp: 22; }
+.mic .orb { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--base); }
+.mic .orb i { position: absolute; width: 78%; height: 78%; filter: blur(7px); opacity: .95; border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%; transition: background .4s; will-change: transform, border-radius; }
+.mic .orb i:nth-child(1) { left: -12%; top: -12%; background: var(--c1); animation: fluid1 var(--speed) ease-in-out infinite alternate; }
+.mic .orb i:nth-child(2) { right: -14%; bottom: -14%; background: var(--c2); animation: fluid2 calc(var(--speed) * 1.3) ease-in-out infinite alternate; }
+.mic .orb i:nth-child(3) { left: 24%; top: 22%; width: 44%; height: 44%; background: var(--c3); animation: fluid3 calc(var(--speed) * .8) ease-in-out infinite alternate; }
 .mic.listening::before { animation: ring 1.6s ease-out infinite; }
 .mic.listening::after { animation: ring 1.6s ease-out .8s infinite; }
-.mic.speaking { background: var(--neem); }
-.mic.speaking .orb { background: #fff; animation: talk .9s ease-in-out infinite; }
 .mic.speaking::before { border-color: var(--neem); animation: ring 1.2s ease-out infinite; }
 .mic.speaking::after { border-color: var(--neem); animation: ring 1.2s ease-out .6s infinite; }
 .speakhint { margin: 8px 0 0; font-size: 1.25rem; font-weight: 800; color: var(--sindoor); }
@@ -114,9 +117,9 @@ main:not(.start) ~ footer { padding-top: 34px; }
 
 html.big { font-size: 118%; }
 @keyframes ring { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.9); opacity: 0; } }
-@keyframes breathe { 0%, 100% { transform: scale(.8); } 50% { transform: scale(1); } }
-@keyframes listenpulse { 0%, 100% { transform: scale(.75); } 50% { transform: scale(1.25); } }
-@keyframes talk { 0%, 100% { transform: scale(.8); } 20% { transform: scale(1.2); } 40% { transform: scale(.9); } 60% { transform: scale(1.3); } 80% { transform: scale(.85); } }
+@keyframes fluid1 { 0% { transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%; } 50% { transform: translate(calc(var(--amp) * 1%), calc(var(--amp) * .6%)) rotate(120deg) scale(1.12); border-radius: 40% 60% 42% 58% / 58% 40% 60% 42%; } 100% { transform: translate(calc(var(--amp) * .4%), calc(var(--amp) * 1.1%)) rotate(240deg) scale(.92); border-radius: 52% 48% 60% 40% / 44% 56% 44% 56%; } }
+@keyframes fluid2 { 0% { transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 45% 55% 42% 58% / 55% 45% 58% 42%; } 50% { transform: translate(calc(var(--amp) * -1%), calc(var(--amp) * -.8%)) rotate(-140deg) scale(1.1); border-radius: 58% 42% 50% 50% / 42% 58% 42% 58%; } 100% { transform: translate(calc(var(--amp) * -.5%), calc(var(--amp) * -1.2%)) rotate(-260deg) scale(.94); border-radius: 42% 58% 56% 44% / 56% 44% 56% 44%; } }
+@keyframes fluid3 { 0% { transform: translate(0, 0) scale(.9); border-radius: 50% 50% 46% 54% / 54% 46% 54% 46%; } 50% { transform: translate(calc(var(--amp) * .9%), calc(var(--amp) * -.9%)) scale(1.3); border-radius: 62% 38% 52% 48% / 40% 60% 40% 60%; } 100% { transform: translate(calc(var(--amp) * -.9%), calc(var(--amp) * .7%)) scale(1); border-radius: 44% 56% 40% 60% / 58% 42% 58% 42%; } }
 @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
 @media (min-width: 560px) { #prompt { font-size: 1.65rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
