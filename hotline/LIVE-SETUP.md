@@ -38,7 +38,7 @@ or, in your clone, run `git am phone-hotline.patch` and push. Render deploys fro
 
 ### 4. Buy a US local number with Voice
 - Console: Phone Numbers, Manage, **Buy a number**. Country: United States. Tick **Voice**. $1.15 a month.
-- Why the US: Twilio's Indian numbers only take calls on toll-free numbers dialled from inside India and need regulatory documents, and the judges are mostly outside India.
+- Why the US: Twilio's Indian numbers are toll-free numbers that can only be dialled from inside India, and Twilio asks for an address outside India to buy one. Judges outside India could not call it.
 - Calling a US number from an Indian mobile is an international call on your phone plan.
 
 ### 5. Put the server on Render
