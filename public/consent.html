@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6e69">
+  <meta name="referrer" content="no-referrer">
+  <title>रिकॉर्ड साझा करने की अनुमति · Share your records · Jan Saathi</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="saathi.css">
+  <link rel="stylesheet" href="benefits.css">
+</head>
+<body>
+  <div id="samplebar" class="samplebar" hidden>नमूना रिकॉर्ड, असली डिजिलॉकर नहीं · SAMPLE RECORDS, not real DigiLocker. Demo only.</div>
+  <div id="app">
+    <header>
+      <div class="hrow">
+        <div class="brand"><h1>अपने रिकॉर्ड साझा करें · Share your records</h1></div>
+        <div class="hactions"><button id="textsize" class="hbtn" type="button" aria-label="Bigger text">A+</button></div>
+      </div>
+      <p>आप तय करें कि क्या दिखाना है · You decide what to show</p>
+    </header>
+    <main class="hub">
+      <p id="loading" class="muted">लोड हो रहा है… · Loading…</p>
+      <p id="fatal" class="err" hidden></p>
+
+      <section id="ask" class="panel" hidden>
+        <h2>कौन पूछ रहा है · Who is asking</h2>
+        <p id="who"></p>
+        <p><b>क्यों · Why:</b></p>
+        <p id="purpose-hi"></p>
+        <p id="purpose-en" class="muted"></p>
+        <p class="muted" id="validity"></p>
+      </section>
+
+      <section id="pick" class="panel" hidden>
+        <h2>कौन से रिकॉर्ड · Which records</h2>
+        <p class="muted">जो नहीं दिखाना, उसका टिक हटा दें · Untick anything you don't want to share.</p>
+        <ul id="docs" class="checklist"></ul>
+      </section>
+
+      <section id="signin" class="panel" hidden>
+        <h2 id="signin-title">अपने मोबाइल से पुष्टि करें · Confirm with your mobile</h2>
+        <p class="muted">कोड आपके अपने मोबाइल पर आता है, ताकि आपकी अनुमति के बिना कोई आपके रिकॉर्ड न देखे · The code comes to your own phone, so no one can see your records without you.</p>
+        <label class="field"><span>डिजिलॉकर से जुड़ा मोबाइल नंबर · Mobile number linked to DigiLocker</span>
+          <input id="mobile" type="tel" inputmode="numeric" maxlength="14" autocomplete="off">
+        </label>
+        <div id="accounts" class="accounts" hidden></div>
+        <div class="btnrow"><button id="send" class="btn" type="button">कोड भेजें · Send code</button></div>
+        <div id="otpbox" hidden>
+          <label class="field"><span id="otplabel">कोड · Code</span>
+            <input id="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+          </label>
+          <p id="demootp" class="muted" hidden></p>
+        </div>
+        <p id="err" class="err" aria-live="polite"></p>
+        <div class="btnrow">
+          <button id="allow" class="btn primary" type="button" disabled>अनुमति दें · Allow</button>
+          <button id="deny" class="btn warn" type="button">अनुमति न दें · Don't allow</button>
+        </div>
+      </section>
+
+      <section id="done" class="panel" hidden>
+        <h2 id="done-title"></h2>
+        <p id="done-text"></p>
+        <a id="back" class="btn primary wide" href="/operator.html" style="display:block;text-decoration:none">ऑपरेटर को फ़ोन वापस दें · Hand back to the operator</a>
+      </section>
+
+      <p class="note hubnote">योजना साथी आपके कागज़ नहीं रखता · Yojana Saathi does not keep your documents.</p>
+    </main>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="saathi.js"></script>
+  <script src="consent.js"></script>
+</body>
+</html>

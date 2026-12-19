@@ -144,3 +144,6 @@ assert(o.state == null && o.hints.includes('lakhpati'));
 }
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();
+
+// Document fetch and application packs (benefits/).
+require('./benefits/test').catch((e) => { console.error(e); process.exit(1); });

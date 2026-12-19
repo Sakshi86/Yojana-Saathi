@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { SCHEMES, DOCS, APPLY } = require('./data/schemes');
 const { matchSchemes } = require('./match');
+const benefits = require('./benefits/api');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -49,8 +50,10 @@ function serveStatic(req, res) {
 }
 
 // The API routes. Used by the local server below and by the Vercel functions in api/.
-// route: 'health' | 'meta' | 'match' | 'schemes' | 'whatsapp'. Returns false if the route/method is not known.
+// route: 'health' | 'meta' | 'match' | 'schemes' | 'whatsapp' | 'benefits:<action>'. Returns false if the route/method is not known.
 async function api(route, req, res) {
+  // Document fetch and application packs (benefits/api.js handles its own errors).
+  if (route.startsWith('benefits:')) return benefits.api(route.slice(9), req, res, { readBody, sendJson });
   try {
     if (route === 'health' && req.method === 'GET') return sendJson(res, 200, { ok: true }), true;
 
@@ -146,7 +149,9 @@ const route = (name) => async (req, res) => {
 const ROUTES = { '/health': 'health', '/api/meta': 'meta', '/api/match': 'match', '/api/schemes': 'schemes', '/api/whatsapp': 'whatsapp', '/api/transcribe': 'transcribe' };
 const server = http.createServer(async (req, res) => {
   try {
-    const name = ROUTES[req.url.split('?')[0]];
+    const urlPath = req.url.split('?')[0];
+    const action = urlPath.startsWith('/api/benefits/') ? urlPath.slice(14) : '';
+    const name = ROUTES[urlPath] || (benefits.ACTIONS.includes(action) ? 'benefits:' + action : undefined);
     if (name && (await api(name, req, res))) return;
     if (req.method === 'GET') return serveStatic(req, res);
     res.writeHead(405); res.end('Method not allowed');
