@@ -83,3 +83,7 @@ State schemes added (verified against official or government-linked sources, fig
 - Karnataka: Kannada
 
 Telugu, Bengali, Gujarati and Kannada text was written by Claude and needs a native-speaker review. The older national schemes still show their names in English in these four languages. Speech recognition for the four new languages uses the browser recogniser (Wispr Flow covers hi/en/mr/ta only).
+
+## License
+
+This project is licensed under the MIT License. See LICENSE.
