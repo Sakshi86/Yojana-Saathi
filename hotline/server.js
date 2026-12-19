@@ -35,8 +35,9 @@ const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !=
 
 // The address Twilio uses to reach us. Behind a host's proxy the Host header is the public name.
 function baseUrl(req) {
-  // PUBLIC_URL wins; on Render, RENDER_EXTERNAL_URL is set automatically.
-  const fixed = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
+  // PUBLIC_URL wins; Render (RENDER_EXTERNAL_URL) and Koyeb (KOYEB_PUBLIC_DOMAIN) set theirs automatically.
+  const koyeb = process.env.KOYEB_PUBLIC_DOMAIN && `https://${process.env.KOYEB_PUBLIC_DOMAIN}`;
+  const fixed = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || koyeb;
   if (fixed) return fixed.replace(/\/+$/, '');
   const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
   return `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
