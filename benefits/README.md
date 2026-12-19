@@ -13,7 +13,7 @@ This folder adds a benefits-access flow to Yojana Saathi for NGO and CSC workers
    scheme results and filing dates stay, for follow-up.
 
 Pages: `/operator.html` (operator view) and `/consent.html` (the family's consent screen).
-API: `/api/benefits/{meta,consent-start,consent-request,consent-signin,consent-approve,fetch,pack}`.
+API: `/api/benefits/{meta,consent-start,consent-request,consent-signin,consent-approve,fetch,pack}`, served on Vercel by one function, `api/benefits/[action].js`.
 
 ## What is real and what is a sample
 
