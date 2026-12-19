@@ -60,8 +60,44 @@ Noise or low confidence: asks to speak closer, retries twice, then shows tap but
 - Scheme names and details appear in English and Hindi. Marathi and Tamil have spoken prompts and buttons; scheme text falls back to Hindi (Marathi) or English (Tamil).
 - Voice input uses Chrome's built-in speech recognition, which sends the audio to Google to turn it into text. The app itself keeps nothing.
 - The microphone only works on `localhost` or an `https://` address. To try it on a phone, deploy it with HTTPS (for example Render, Railway or Vercel) rather than opening your laptop's local IP.
-- Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
+- Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The phone hotline is built (see Phone hotline). The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
 - No Aadhaar or phone numbers are collected. Nothing is stored.
+
+## Phone hotline (Twilio Voice)
+
+Yojana Saathi also answers a phone number, so people without a smartphone or internet can use it from any phone. The caller picks a language, says what help they need, answers the same short questions as the app, and hears their top schemes with the documents to carry and where to apply.
+
+- **Code:** everything is in `hotline/`. It reuses the app's own `public/parse.js`, `public/match.js` and `public/i18n.js`, so the phone gives the same answers as the website.
+- **Twilio:** the number's voice webhook points to `/voice`, which connects the call to [Conversation Relay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay). Twilio turns the caller's speech into text and our replies into speech; the `/relay` WebSocket carries the conversation. Conversation Relay needs an upgraded (paid) Twilio account.
+- **Languages:** Hindi, English, Marathi, Tamil, Telugu and Kannada use Twilio's default voices. Bengali and Gujarati can be turned on with `HOTLINE_LANGS` and `HOTLINE_VOICES` (see `.env.example`). Phone-only lines in languages other than Hindi and English need a native speaker's review.
+- **Natural calls:** the caller can talk over the voice to interrupt, say "repeat", "next", "start again" or "change language", or say "no" right after an answer to correct it. Every question also works on the keypad (age is typed and ended with #). After two misses the keypad choices are read out; long silences get a gentle prompt, then a polite goodbye.
+- **Privacy:** no phone numbers, names or recordings are stored. Logs keep only the last six characters of the call id and the scheme ids that were read out. Every request from Twilio is checked against `TWILIO_AUTH_TOKEN`.
+
+```mermaid
+flowchart LR
+  Caller((Caller on any phone)) -- PSTN --> Twilio[Twilio number]
+  Twilio -- POST /voice --> TwiML[hotline/server.js returns ConversationRelay TwiML]
+  Twilio <-- "speech-to-text / text-to-speech" --> Relay[Conversation Relay]
+  Relay <-- "WebSocket /relay (JSON)" --> Flow[hotline/flow.js call flow]
+  Flow --> Parse[public/parse.js] & Match[public/match.js] & Data[data/schemes.js]
+```
+
+### Run it
+
+```
+node hotline/server.js        # the website and the hotline on port 3000 (Node 18+, no npm install)
+node hotline/test.js          # 21 tests: call flows, signed webhooks and the WebSocket protocol (Node 22+)
+node hotline/simulate.js      # talk to the hotline by typing, no phone or Twilio account needed (Node 22+)
+```
+
+In the simulator, type what the caller says (for example `हिंदी` or `I am a farmer from Telangana, 34 years old`), or `#1` to press a key.
+
+### Put it on a real number
+
+1. Deploy somewhere that keeps WebSocket connections open, for example Render (`render.yaml` is included) or the Docker image. Vercel functions can't do this, so the Vercel site stays as it is. A free Render service sleeps when idle and takes up to a minute to wake, which is longer than Twilio waits, so a live number needs an always-on plan.
+2. Set `PUBLIC_URL` to the deployed address and `TWILIO_AUTH_TOKEN` to the account's auth token.
+3. In the Twilio Console, under the phone number's Voice settings, set "A call comes in" to Webhook, `https://YOUR-ADDRESS/voice`, HTTP POST.
+4. Call the number. `GET /voice/health` shows the languages on offer.
 
 ## Install as a phone app (PWA)
 

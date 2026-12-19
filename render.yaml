@@ -1,0 +1,15 @@
+# Render blueprint for the website plus the phone hotline (WebSockets work on Render web services).
+# Set TWILIO_AUTH_TOKEN and PUBLIC_URL in the Render dashboard after the first deploy.
+services:
+  - type: web
+    name: yojana-saathi-hotline
+    runtime: node
+    plan: free
+    buildCommand: "echo no build needed"
+    startCommand: node hotline/server.js
+    healthCheckPath: /voice/health
+    envVars:
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
