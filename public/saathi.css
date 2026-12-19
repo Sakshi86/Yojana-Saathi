@@ -71,3 +71,4 @@ body.claim .card { border-left-color: var(--rose); }
 body.claim .card h3 { color: var(--rose); }
 body.ghar .card { border-left-color: var(--indigo); }
 body.ghar .card h3 { color: var(--indigo); }
+.opcard { background: #fff; border-style: dashed; }
