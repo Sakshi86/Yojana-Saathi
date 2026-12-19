@@ -94,8 +94,10 @@ In the simulator, type what the caller says (for example `हिंदी` or `I
 
 ### Put it on a real number
 
-1. Deploy somewhere that keeps WebSocket connections open, for example Render (`render.yaml` is included) or the Docker image. Vercel functions can't do this, so the Vercel site stays as it is. A free Render service sleeps when idle and takes up to a minute to wake, which is longer than Twilio waits, so a live number needs an always-on plan.
-2. Set `PUBLIC_URL` to the deployed address and `TWILIO_AUTH_TOKEN` to the account's auth token.
+See [hotline/LIVE-SETUP.md](hotline/LIVE-SETUP.md) for the full checklist with costs. In short:
+
+1. Deploy somewhere that keeps WebSocket connections open, for example Render (`render.yaml` is included) or the Docker image. Vercel functions can't do this, so the Vercel site stays as it is. A free Render service sleeps when idle and takes about a minute to wake, which is longer than Twilio waits, so a live number needs an always-on plan.
+2. Set `TWILIO_AUTH_TOKEN` to the account's auth token. On Render the public address is picked up automatically; elsewhere set `PUBLIC_URL`.
 3. In the Twilio Console, under the phone number's Voice settings, set "A call comes in" to Webhook, `https://YOUR-ADDRESS/voice`, HTTP POST.
 4. Call the number. `GET /voice/health` shows the languages on offer.
 
