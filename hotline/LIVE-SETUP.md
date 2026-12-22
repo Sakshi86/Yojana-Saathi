@@ -2,7 +2,7 @@
 
 This is the checklist for giving the Twilio Voice AI Hackathon judges a real number to call.
 Every step that signs up, upgrades or pays is done by you in your own accounts.
-Prices and rules were read from Twilio's, Koyeb's, Render's and the hackathon's own pages on December 19, 2026. Amounts are in US dollars.
+Prices and rules were read from Twilio's, Koyeb's, Render's and the hackathon's own pages on December 19, 2026, and the guide was brought up to date on December 22. Amounts are in US dollars.
 
 ## The free way: about $0 out of pocket
 
@@ -17,7 +17,7 @@ What to know before choosing it:
 - Twilio still asks for card details when you upgrade, even with a promo code. Keep auto-recharge off in Billing so the card is never charged.
 - Koyeb may ask for a card at sign-up to check you're a real person; its free instance is never charged.
 - The $25 lasts if testing stays modest: about 280 call minutes in total, for your tests, the demo video and the judges.
-- The code must be redeemed by Jan 25, 2027, 5 PM PT. I couldn't find whether the credit left in the account runs out after that.
+- The code must be redeemed by Jan 25, 2027, 5 PM PT, the same moment entries close. The rules don't say whether credit left in the account keeps working after that, so judges' calls up to Feb 16 could be charged to your card if it doesn't.
 - Koyeb's free server goes to sleep after an hour with no calls and wakes in 1 to 5 seconds, inside the 15 seconds Twilio waits. The caller just hears a short pause before the welcome.
 
 ### Why the trial account can't be used
@@ -28,16 +28,16 @@ Render's always-on plan costs $7 a month (`render.yaml` is included). Render's f
 
 ## Order of steps
 
-### 1. Request the $25 credit code (do this first)
-- You must be registered for the hackathon on Devpost (free).
-- The request form is linked on the hackathon's FAQ page: https://twilio.devpost.com/details/faqs
-- One request per entrant, first come first served, allow 3 business days.
-- Twilio does not send codes from Dec 23 to Jan 4, so ask before Dec 23. The last day to ask is Jan 22, 2027, 12:00 PM PT.
-- Answer the questions in full; the FAQ says short or off-topic answers may be declined.
+### 1. Request the $25 credit code (done)
+- Sent on Dec 19, 2026; Devpost's ID check passed on Dec 22, and the code should arrive by email from credits@devpost.com in about 3 business days. Check spam too.
+- On a trial account the code comes by email; on an already upgraded account Devpost adds the credit for you.
+- For anyone else: the request form is linked on the hackathon's FAQ page (https://twilio.devpost.com/details/faqs), one per entrant, last day Jan 22, 2027, 12:00 PM PT, and no codes go out from Dec 23 to Jan 4.
 
-### 2. Upload the hotline code to GitHub
-Either unzip `yojana-saathi-with-phone-hotline.zip` over your copy of the repo and push,
-or, in your clone, run `git am phone-hotline.patch` and push. The server deploys from GitHub, so this comes before step 5.
+### 2. Get the hotline code into the repo's main branch
+Merge the pull request that adds the hotline (the GitHub app or website on a phone can do this).
+Without a pull request: unzip `yojana-saathi-with-phone-hotline.zip` over your copy of the repo and push,
+or run `git am phone-hotline.patch` in a clone and push. The server deploys from GitHub, so this comes before step 5.
+Merging changes nothing on the Vercel website: the hotline only runs where the Dockerfile runs.
 
 ### 3. Upgrade Twilio with the code
 - In the Twilio Console, use the **Upgrade** button and enter the promo code when asked. Twilio asks for card details here.
