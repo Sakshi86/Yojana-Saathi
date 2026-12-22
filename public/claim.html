@@ -58,7 +58,7 @@
 
         <div class="card">
           <h3>ये कागज़ साथ रखें · Keep these papers ready</h3>
-          <p class="docs-hint">"मेरी जानकारी" में टिक किए कागज़ पहले से ✓ हैं · Papers ticked in My details show as ✓.</p>
+          <p class="docs-hint">"मेरी जानकारी" में अपलोड या टिक किए कागज़ पहले से ✓ हैं। जो नहीं है, उसकी फ़ोटो यहीं लें · Papers uploaded or ticked in My details already show ✓. Add any missing one right here.</p>
           <ul class="doclist" id="cdocs"></ul>
           <p id="cprog" class="progress"></p>
         </div>
@@ -71,6 +71,7 @@
             <button id="copy" class="btn read" type="button">कॉपी · Copy</button>
             <a id="wa" class="btn read" target="_blank" rel="noopener">WhatsApp</a>
             <a id="mail" class="btn read">ईमेल · Email</a>
+            <button id="sendp" class="btn primary" type="button">📎 कागज़ों के साथ भेजें · Send with papers</button>
             <button id="save" class="btn read" type="button">मेरी सूची में रखें · Save to my list</button>
           </div>
           <p id="saved" class="saved" aria-live="polite"></p>
@@ -83,11 +84,12 @@
         <p class="note">यह सामान्य जानकारी है, कानूनी सलाह नहीं। नियम दिसंबर 2026 तक के हैं · General guidance, not legal advice. Rules as of December 2026.</p>
       </section>
       <a class="btn wide backbottom" href="/">← होम पर वापस जाएँ · Back to home</a>
-      <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
+      <p class="note hubnote">जानकारी और कागज़ सिर्फ़ इसी फ़ोन पर रहते हैं · Your details and papers stay on this phone only.</p>
     </main>
   </div>
   <script src="i18n.js"></script>
   <script src="saathi.js"></script>
+  <script src="wallet.js"></script>
   <script src="claim.js"></script>
 </body>
 </html>

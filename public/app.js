@@ -347,14 +347,16 @@
     const box = $('cards'); box.innerHTML = '';
     const ticks = store.get('docs', {});
     const mine = store.get('mydocs', {}) || {}; // documents ticked once on the Jan Saathi "My details" page
-    const has = (r, d) => { const k = r.id + ':' + d.id; return ticks[k] !== undefined ? !!ticks[k] : !!mine[d.id]; };
+    const W = window.Wallet; // the shared document wallet: papers uploaded or ticked once count for every scheme
+    if (W) Object.keys(ticks).forEach((k) => { const id = k.split(':')[1]; if (ticks[k] && id && !W.hasDoc(id)) W.setTick(id, true); });
+    const has = W ? (r, d) => W.hasDoc(d.id) : (r, d) => { const k = r.id + ':' + d.id; return ticks[k] !== undefined ? !!ticks[k] : !!mine[d.id]; };
     S.results.slice(0, S.shown).forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'card' + (i === S.cur ? ' active' : '');
       c.innerHTML = '<h3></h3><p class="ben"></p><p class="tiny need"></p><p class="docs-hint"></p><ul class="doclist"></ul><p class="progress"></p><p class="tiny where"></p><div class="row"><span class="tiny"></span></div><div class="actions"></div>';
       c.querySelector('h3').textContent = pick(r.name);
       c.querySelector('.ben').textContent = pick(r.benefit);
       c.querySelector('.need').textContent = tr('docs');
-      c.querySelector('.docs-hint').textContent = tr('tickhint');
+      c.querySelector('.docs-hint').textContent = tr('tickhint') + (W ? ' 📷 📎' : '');
       const list = c.querySelector('.doclist'); const prog = c.querySelector('.progress');
       const refresh = () => {
         const have = r.docs.filter((d) => has(r, d)).length;
@@ -362,6 +364,7 @@
         prog.classList.toggle('full', have === r.docs.length);
       };
       r.docs.forEach((d) => {
+        if (W) { list.appendChild(W.row(d.id, { text: pick(d), onChange: refresh })); return; }
         const key = r.id + ':' + d.id;
         const li = document.createElement('li'); const lab = document.createElement('label');
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = has(r, d);
@@ -381,6 +384,7 @@
   }
   function shareOne(r) {
     const body = cardText(r).join('\n');
+    if (window.Wallet && navigator.share) { window.Wallet.share(pick(r.name), body, r.docs.map((d) => d.id)); return; } // attaches uploaded papers where the phone allows
     if (navigator.share) { navigator.share({ title: pick(r.name), text: body }).catch(() => {}); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(body), '_blank');
   }

@@ -42,15 +42,17 @@
           <select id="cat" name="cat"><option value="">—</option></select>
         </label>
 
-        <fieldset class="field"><legend>मेरे पास ये कागज़ हैं · Documents I have</legend>
-          <p class="docs-hint">सिर्फ़ टिक करें, कोई नंबर न लिखें · Just tick. No ID numbers are asked for or kept.</p>
-          <ul class="doclist" id="docs"></ul>
+        <fieldset class="field wallet"><legend>मेरे कागज़ · My documents</legend>
+          <p class="docs-hint">हर कागज़ की फ़ोटो लें या फ़ाइल (फ़ोटो या PDF) चुनें। योजना, क्लेम और घर, तीनों यहीं से कागज़ लेंगे · Take a photo or pick a file (photo or PDF) for each paper. Schemes, Health claim and Home and city all take papers from here. Paper not with you? Just tick it.</p>
+          <p class="privacy" id="privacy">🔒 फ़ाइलें सिर्फ़ इसी फ़ोन के ब्राउज़र में रहती हैं, किसी सर्वर पर अपलोड नहीं होतीं। ब्राउज़र का डेटा मिटाने या "मिटाएँ" दबाने पर ये भी मिट जाएँगी · Files stay in this phone's browser only. Nothing is uploaded to any server. Clearing browser data, or pressing Clear below, deletes them.</p>
+          <p class="privacy warnbox" id="nostore" hidden>यह ब्राउज़र फ़ाइलें नहीं रख सकता (शायद प्राइवेट मोड)। आप टिक कर सकते हैं · This browser can't keep files (it may be in private mode). You can still tick papers.</p>
+          <div id="docs"></div>
         </fieldset>
 
         <button class="btn primary wide" type="submit">सहेजें · Save</button>
         <p id="saved" class="saved" aria-live="polite"></p>
         <a class="btn wide golink" href="/yojana.html">योजनाएँ देखें · Find my schemes</a>
-        <button id="clear" class="btn warn wide" type="button">मेरी जानकारी मिटाएँ · Clear my details</button>
+        <button id="clear" class="btn warn wide" type="button">मेरी जानकारी और कागज़ मिटाएँ · Clear my details and files</button>
       </form>
       <a class="btn wide backbottom" href="/">← होम पर वापस जाएँ · Back to home</a>
       <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
@@ -58,6 +60,7 @@
   </div>
   <script src="i18n.js"></script>
   <script src="saathi.js"></script>
+  <script src="wallet.js"></script>
   <script src="profile.js"></script>
 </body>
 </html>

@@ -41,23 +41,26 @@
   if (prof.gender) check('gender', prof.gender);
   if (prof.incomeMin !== undefined) check('income', prof.incomeMin);
 
-  // Document list: the scheme documents (from /api/schemes, saved for offline use) plus the claim and property papers.
-  const have = P.getDocs();
-  function renderDocs(docs) {
-    const list = $('docs'); list.innerHTML = '';
-    Object.keys(docs).forEach((id) => {
-      if (id === 'mobile') return; // a phone number is not a paper to carry
-      const d = docs[id];
-      const li = document.createElement('li'); const lab = document.createElement('label');
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = id; cb.checked = !!have[id];
-      const sp = document.createElement('span'); sp.textContent = (d.hi && d.hi !== d.en ? d.hi + ' · ' : '') + d.en;
-      li.classList.toggle('done', cb.checked);
-      cb.addEventListener('change', () => li.classList.toggle('done', cb.checked));
-      lab.appendChild(cb); lab.appendChild(sp); li.appendChild(lab); list.appendChild(li);
+  // Document wallet, grouped by kind of paper. Scheme papers come from /api/schemes (saved for offline use).
+  const W = window.Wallet;
+  $('nostore').hidden = W.available();
+  function renderDocs(schemeDocs) {
+    W.addLabels(schemeDocs || {});
+    const all = Object.keys(W.LABELS).filter((id) => id !== 'mobile'); // a phone number is not a paper to carry
+    const used = new Set();
+    const box = $('docs'); box.innerHTML = '';
+    W.GROUPS.forEach((g, i) => {
+      const ids = (i === W.GROUPS.length - 1 ? all.filter((id) => !used.has(id)) : g.ids.filter((id) => all.includes(id)));
+      ids.forEach((id) => used.add(id));
+      if (!ids.length) return;
+      const h = document.createElement('h3'); h.className = 'dgroup'; h.textContent = g.hi + ' · ' + g.en;
+      const ul = document.createElement('ul'); ul.className = 'doclist wallet-list';
+      ids.forEach((id) => ul.appendChild(W.row(id)));
+      box.appendChild(h); box.appendChild(ul);
     });
   }
-  renderDocs(P.EXTRA_DOCS);
-  fetch('/api/schemes').then((r) => r.json()).then((d) => { if (d && d.docs) renderDocs({ ...d.docs, ...P.EXTRA_DOCS }); }).catch(() => {});
+  renderDocs({});
+  fetch('/api/schemes').then((r) => r.json()).then((d) => { if (d && d.docs) renderDocs(d.docs); }).catch(() => {});
 
   $('pform').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -67,17 +70,17 @@
       state: $('state').value || undefined, gender: val('gender'), age: $('age').value,
       incomeMin: inc === undefined ? undefined : Number(inc), occ: $('occ').value || undefined, cat: $('cat').value || undefined,
     });
-    const docs = {};
-    document.querySelectorAll('#docs input[type=checkbox]').forEach((cb) => { if (cb.checked) docs[cb.value] = true; });
-    P.saveDocs(docs);
+    document.querySelectorAll('#docs .docrow > label input[type=checkbox]').forEach((cb) => { if (!W.fileCount(cb.value)) W.setTick(cb.value, cb.checked); });
     $('saved').textContent = 'सहेज लिया ✓ · Saved on this phone';
   });
 
   $('clear').addEventListener('click', () => {
-    P.clearAll();
-    $('pform').reset();
-    document.querySelectorAll('#docs li').forEach((li) => li.classList.remove('done'));
-    $('saved').textContent = 'मिटा दिया · Cleared';
+    if (typeof window.confirm === 'function' && !window.confirm('सारी जानकारी और कागज़ों की फ़ाइलें इस फ़ोन से मिटाएँ? · Delete all your details and document files from this phone?')) return;
+    P.clearAll().then(() => {
+      $('pform').reset();
+      document.querySelectorAll('#docs .docrow').forEach((li) => li.refresh());
+      $('saved').textContent = 'मिटा दिया · Cleared';
+    });
   });
 
   const root = document.documentElement;

@@ -58,7 +58,9 @@
         </div>
         <div class="card" id="docscard">
           <h3>ये कागज़ साथ रखें · Keep these papers ready</h3>
+          <p class="docs-hint">"मेरी जानकारी" वाले कागज़ यहाँ अपने आप आते हैं। जो नहीं है, उसकी फ़ोटो यहीं लें · Papers from My details show up here. Add any missing one right here.</p>
           <ul class="doclist" id="gdocs"></ul>
+          <p id="gprog" class="progress"></p>
         </div>
         <div class="card" id="lettercard">
           <h3 id="ltitle">आपका पत्र · Your letter</h3>
@@ -67,6 +69,7 @@
           <div class="actions">
             <button id="copy" class="btn read" type="button">कॉपी · Copy</button>
             <a id="wa" class="btn read" target="_blank" rel="noopener">WhatsApp</a>
+            <button id="sendp" class="btn primary" type="button">📎 कागज़ों के साथ भेजें · Send with papers</button>
             <button id="save" class="btn read" type="button">मेरी सूची में रखें · Save to my list</button>
           </div>
           <p id="saved" class="saved" aria-live="polite"></p>
@@ -74,11 +77,12 @@
         <p class="note">नंबर, ऐप और नियम बदलते रहते हैं; भेजने या पैसे भरने से पहले नगर निगम की वेबसाइट पर देख लें · Helplines, apps and rules change; check your city's official site before you file or pay.</p>
       </section>
       <a class="btn wide backbottom" href="/">← होम पर वापस जाएँ · Back to home</a>
-      <p class="note hubnote">जानकारी सिर्फ़ इसी फ़ोन पर रहती है · Your details stay on this phone only.</p>
+      <p class="note hubnote">जानकारी और कागज़ सिर्फ़ इसी फ़ोन पर रहते हैं · Your details and papers stay on this phone only.</p>
     </main>
   </div>
   <script src="i18n.js"></script>
   <script src="saathi.js"></script>
+  <script src="wallet.js"></script>
   <script src="ghar.js"></script>
 </body>
 </html>

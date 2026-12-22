@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const P = window.Saathi;
+  const W = window.Wallet;
   const $ = (id) => document.getElementById(id);
   P.textSize();
 
@@ -167,28 +168,15 @@
     steps.forEach((t) => { const li = document.createElement('li'); li.textContent = t; $('ladder').appendChild(li); });
   }
 
+  let paperIds = [];
   function docsFor(f) {
-    const mine = P.getDocs();
+    const L = (id) => W.label(id);
     const list = f.cover === 'pmjay'
-      ? [['aadhaar', 'आधार या आयुष्मान कार्ड · Aadhaar or Ayushman card'], ['bills', P.EXTRA_DOCS.bills.hi + ' · ' + P.EXTRA_DOCS.bills.en]]
-      : [['policy', P.EXTRA_DOCS.policy.hi + ' · ' + P.EXTRA_DOCS.policy.en], ['rejection', P.EXTRA_DOCS.rejection.hi + ' · ' + P.EXTRA_DOCS.rejection.en],
-        ['bills', P.EXTRA_DOCS.bills.hi + ' · ' + P.EXTRA_DOCS.bills.en]];
-    if (f.reason === 'notneeded') list.push(['doctor', 'डॉक्टर का पत्र · Treating doctor\'s letter']);
-    $('cdocs').innerHTML = '';
-    const draw = () => {
-      const n = list.filter(([id]) => mine[id]).length;
-      $('cprog').textContent = n + ' / ' + list.length + ' तैयार · ' + n + ' of ' + list.length + ' ready';
-      $('cprog').classList.toggle('full', n === list.length);
-    };
-    list.forEach(([id, text]) => {
-      const li = document.createElement('li'); const lab = document.createElement('label');
-      const box = document.createElement('input'); box.type = 'checkbox'; box.checked = !!mine[id];
-      box.addEventListener('change', () => { mine[id] = box.checked; P.saveDocs(mine); li.classList.toggle('done', box.checked); draw(); });
-      const sp = document.createElement('span'); sp.textContent = text;
-      li.classList.toggle('done', box.checked);
-      lab.appendChild(box); lab.appendChild(sp); li.appendChild(lab); $('cdocs').appendChild(li);
-    });
-    draw();
+      ? [['aadhaar', 'आधार या आयुष्मान कार्ड · Aadhaar or Ayushman card'], ['bills', L('bills')]]
+      : [['policy', L('policy')], ['rejection', L('rejection')], ['bills', L('bills')]];
+    if (f.reason === 'notneeded') list.push(['doctor', L('doctor')]);
+    paperIds = list.map(([id]) => id);
+    W.checklist($('cdocs'), $('cprog'), list);
   }
 
   let current = null;
@@ -232,6 +220,10 @@
     if (!ok) { $('letter').select(); }
     $('saved').textContent = ok ? 'कॉपी हो गया ✓ · Copied' : 'पत्र चुना गया है, कॉपी करें · Letter selected, copy it now';
   }));
+  $('sendp').addEventListener('click', () => {
+    const subj = ($('letter').value.split('\n').find((l) => l.startsWith('Subject: ')) || 'Subject: Health claim').replace('Subject: ', '');
+    W.send(subj, $('letter').value, paperIds, $('saved'));
+  });
   $('save').addEventListener('click', () => {
     if (!current) return;
     const who = current.patient ? ' (' + current.patient + ')' : '';
