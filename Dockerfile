@@ -1,6 +1,9 @@
-FROM node:20-alpine
+FROM node:22-alpine
 WORKDIR /app
+# The only package is the Claude SDK, used when ANTHROPIC_API_KEY is set
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY . .
-ENV PORT=3000
 EXPOSE 3000
-CMD ["node", "server.js"]
+# hotline/server.js serves the website and the phone hotline together
+CMD ["node", "hotline/server.js"]

@@ -60,8 +60,50 @@ Noise or low confidence: asks to speak closer, retries twice, then shows tap but
 - Scheme names and details appear in English and Hindi. Marathi and Tamil have spoken prompts and buttons; scheme text falls back to Hindi (Marathi) or English (Tamil).
 - Voice input uses Chrome's built-in speech recognition, which sends the audio to Google to turn it into text. The app itself keeps nothing.
 - The microphone only works on `localhost` or an `https://` address. To try it on a phone, deploy it with HTTPS (for example Render, Railway or Vercel) rather than opening your laptop's local IP.
-- Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
+- Wispr Flow speech-to-text is built in and turns on when `WISPR_API_KEY` is set. The phone hotline is built (see Phone hotline). The WhatsApp agent and Sarvam/Bhashini speech are planned for the full build. `.env.example` lists the optional keys. The app shows "key not set" for them and still starts.
 - No Aadhaar or phone numbers are collected. Nothing is stored.
+
+## Phone hotline (Twilio Voice)
+
+Yojana Saathi also answers a phone number, so people without a smartphone or internet can use it from any phone. The caller picks a language, says what help they need, answers the same short questions as the app, and hears their top schemes with the documents to carry and where to apply.
+
+- **Code:** everything is in `hotline/`. It reuses the app's own `public/parse.js`, `public/match.js` and `public/i18n.js`, so the phone gives the same answers as the website.
+- **Twilio:** the number's voice webhook points to `/voice`, which connects the call to [Conversation Relay](https://www.twilio.com/docs/voice/twiml/connect/conversationrelay). Twilio turns the caller's speech into text and our replies into speech; the `/relay` WebSocket carries the conversation. Conversation Relay needs an upgraded (paid) Twilio account.
+- **Languages:** Hindi, English, Marathi, Tamil, Telugu and Kannada use Twilio's default voices. Bengali and Gujarati can be turned on with `HOTLINE_LANGS` and `HOTLINE_VOICES` (see `.env.example`). Phone-only lines in languages other than Hindi and English need a native speaker's review.
+- **Natural calls:** the caller can talk over the voice to interrupt, say "repeat", "next", "start again" or "change language", or say "no" right after an answer to correct it. Every question also works on the keypad (age is typed and ended with #). After two misses the keypad choices are read out; long silences get a gentle prompt, then a polite goodbye.
+- **Claude (optional):** with `ANTHROPIC_API_KEY` set, callers can speak freely after picking a language ("my husband died last year, is there any help?") and Claude answers in short spoken replies, streamed to Twilio word by word. Claude can only name schemes that `public/match.js` returns from `data/schemes.js` (its `find_schemes` and `scheme_details` tools), so it can't invent schemes, amounts or rules. It can also switch language and end the call. It uses `claude-opus-5-6` at low effort with the API's server-side fallback on, never asks for ID or bank numbers, and if the API fails mid-call the caller moves to the fixed questions. Without the key, the hotline runs the fixed questions only (`hotline/claude.js`).
+- **Privacy:** no phone numbers, names or recordings are stored. Logs keep only the last six characters of the call id and the scheme ids that were read out. Every request from Twilio is checked against `TWILIO_AUTH_TOKEN`.
+
+```mermaid
+flowchart LR
+  Caller((Caller on any phone)) -- PSTN --> Twilio[Twilio number]
+  Twilio -- POST /voice --> TwiML[hotline/server.js returns ConversationRelay TwiML]
+  Twilio <-- "speech-to-text / text-to-speech" --> Relay[Conversation Relay]
+  Relay <-- "WebSocket /relay (JSON)" --> Flow[hotline/flow.js call flow]
+  Relay <-- "WebSocket /relay (JSON)" --> AI[hotline/claude.js, when ANTHROPIC_API_KEY is set]
+  AI -- "find_schemes, scheme_details" --> Match
+  Flow --> Parse[public/parse.js] & Match[public/match.js] & Data[data/schemes.js]
+```
+
+### Run it
+
+```
+node hotline/server.js        # the website and the hotline on port 3000 (Node 18+; run npm install first for Claude)
+node hotline/test.js          # 21 tests: call flows, signed webhooks and the WebSocket protocol (Node 22+)
+node hotline/claude-test.js   # 13 tests of the Claude mode with a fake client (no key or network needed)
+node hotline/simulate.js      # talk to the hotline by typing, no phone or Twilio account needed (Node 22+)
+```
+
+In the simulator, type what the caller says (for example `हिंदी` or `I am a farmer from Telangana, 34 years old`), or `#1` to press a key.
+
+### Put it on a real number
+
+See [hotline/LIVE-SETUP.md](hotline/LIVE-SETUP.md) for the full checklist with costs. In short:
+
+1. Deploy somewhere that keeps WebSocket connections open: Koyeb's free instance (wakes in seconds, so it works with Twilio), Render's always-on plan (`render.yaml` is included) or any host for the Docker image. Vercel functions can't do this, so the Vercel site stays as it is. Render's free plan takes about a minute to wake, longer than Twilio waits.
+2. Set `TWILIO_AUTH_TOKEN` to the account's auth token, and `ANTHROPIC_API_KEY` if you want Claude to answer. On Koyeb and Render the public address is picked up automatically; elsewhere set `PUBLIC_URL`.
+3. In the Twilio Console, under the phone number's Voice settings, set "A call comes in" to Webhook, `https://YOUR-ADDRESS/voice`, HTTP POST.
+4. Call the number. `GET /voice/health` shows the languages on offer.
 
 ## Install as a phone app (PWA)
 

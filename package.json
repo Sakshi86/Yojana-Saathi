@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Voice-first guide to government schemes for India (hackathon prototype)",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node test.js" },
-  "license": "MIT"
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "hotline": "node hotline/server.js",
+    "test:hotline": "node hotline/test.js && node hotline/claude-test.js",
+    "simulate": "node hotline/simulate.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0"
+  }
 }
