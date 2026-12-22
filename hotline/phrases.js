@@ -22,6 +22,7 @@ const PHONE = {
     still: 'Are you still there?',
     skipstate: 'No problem. I will look at national schemes.',
     rupees: 'rupees',
+    aierror: 'Sorry, I am having trouble right now. Let me ask you a few short questions instead.',
   },
   hi: {
     years: 'साल',
@@ -41,6 +42,7 @@ const PHONE = {
     still: 'क्या आप लाइन पर हैं?',
     skipstate: 'कोई बात नहीं। मैं पूरे देश की योजनाएँ देखता हूँ।',
     rupees: 'रुपये',
+    aierror: 'माफ़ कीजिए, अभी थोड़ी दिक्कत है। मैं आपसे कुछ छोटे सवाल पूछता हूँ।',
   },
   mr: {
     years: 'वर्षे',

@@ -1,15 +1,17 @@
 # Render blueprint for the website plus the phone hotline (WebSockets work on Render web services).
 # 0.5c-512mb ($7 a month) is the cheapest always-on plan. The free plan sleeps after 15 idle minutes and takes about
 # a minute to wake, longer than Twilio waits, so the first call after a quiet spell would fail.
-# Render sets RENDER_EXTERNAL_URL itself, so only TWILIO_AUTH_TOKEN needs entering.
+# Render sets RENDER_EXTERNAL_URL itself, so only TWILIO_AUTH_TOKEN (and ANTHROPIC_API_KEY for Claude) need entering.
 services:
   - type: web
     name: yojana-saathi-hotline
     runtime: node
     plan: 0.5c-512mb
-    buildCommand: "echo no build needed"
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
     startCommand: node hotline/server.js
     healthCheckPath: /voice/health
     envVars:
       - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
         sync: false

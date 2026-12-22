@@ -2,7 +2,7 @@
 
 This is the checklist for giving the Twilio Voice AI Hackathon judges a real number to call.
 Every step that signs up, upgrades or pays is done by you in your own accounts.
-Prices and rules were read from Twilio's, Koyeb's, Render's and the hackathon's own pages on December 19, 2026, and the guide was brought up to date on December 22. Amounts are in US dollars.
+Prices and rules were read from Twilio's, Koyeb's, Render's and the hackathon's own pages on December 19, 2026, and the guide was brought up to date on December 22, when Claude was added. Amounts are in US dollars.
 
 ## The free way: about $0 out of pocket
 
@@ -12,6 +12,8 @@ Prices and rules were read from Twilio's, Koyeb's, Render's and the hackathon's 
 | Phone number | US local number, $1.15 a month for about 2 months | $0, paid from the $25 |
 | Calls | about 8 cents a minute (Conversation Relay $0.07 plus $0.0085 incoming) | $0 for roughly 280 minutes |
 | Server | Koyeb's free instance | $0 |
+
+Claude is optional and is the one piece that isn't free: see step 5b. Without it the hotline asks its fixed questions and everything above stays at $0.
 
 What to know before choosing it:
 - Twilio still asks for card details when you upgrade, even with a promo code. Keep auto-recharge off in Billing so the card is never charged.
@@ -56,6 +58,14 @@ Merging changes nothing on the Vercel website: the hotline only runs where the D
 - Environment variable: `TWILIO_AUTH_TOKEN`, pasted from the Twilio Console's Account Info box. Mark it as a secret.
 - Koyeb gives the server its own address and the hotline picks it up by itself. After the deploy, open `https://YOUR-APP.koyeb.app/voice/health`; it should list the languages.
 
+### 5b. Optional: let Claude answer callers
+With Claude, callers can speak freely after picking a language instead of answering fixed questions. Claude only names schemes that the app's own matcher finds.
+- Get an API key in the Claude Console (platform.claude.com): sign in, add billing, then API Keys, **Create Key**. This is your account, and calls to Claude are billed to it by usage, separately from Twilio.
+- My rough estimate is 20 to 30 cents of Claude usage for a three-minute call (model `claude-opus-5-6`, low effort). Set a monthly spend limit in the Console to cap it.
+- The model needs the Anthropic account's standard 30-day data retention, which is the default.
+- In Koyeb, add a second environment variable `ANTHROPIC_API_KEY`, marked as a secret, and redeploy. `/voice/health` then shows `"claude":"claude-opus-5-6"`.
+- If the key is missing, wrong or out of credit, calls still work: the hotline falls back to the fixed questions. The API's server-side fallback is on, so if the model declines a request another Claude model answers instead.
+
 ### 6. Point the number at the server
 - Console: Phone Numbers, Manage, Active numbers, your number, **Voice configuration**.
 - "A call comes in": **Webhook**, `https://YOUR-APP.koyeb.app/voice`, **HTTP POST**. Save.
@@ -72,3 +82,4 @@ After that, release the number in Twilio and delete the Koyeb service.
 - Twilio says "an application error has occurred": open `/voice/health`; if it doesn't load, the server is down.
 - The call connects and hangs up at once: the account is probably still on trial (no Conversation Relay).
 - The server log shows "bad signature": the Auth Token on the server doesn't match the Twilio account that owns the number.
+- The log shows "Claude turn failed": the Anthropic key is wrong or out of credit. Callers are moved to the fixed questions, so calls keep working.
