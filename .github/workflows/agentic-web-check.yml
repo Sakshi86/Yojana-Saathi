@@ -1,0 +1,58 @@
+# Runs the Open Agentic Web Challenge's Stage 1 conformance check (conformance/check_site.mjs
+# in cognizant-ai-labs/agentic-web) in GitHub's own browser, so it can be read from a phone:
+# open the Actions tab, then the latest "Agentic web check" run.
+# - On a pull request: checks this branch, served on the runner.
+# - On main, or when started by hand: also checks the live site on Vercel.
+# The site is the public/ folder, as Vercel serves it.
+# No key is used, so the check skips its one real model request.
+name: Agentic web check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The challenge repository at a fixed commit, so a change there cannot change this check.
+      AGENTIC_WEB_COMMIT: 287d599e180256b79786e30e5a435ef6de88050e
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the challenge's check
+        run: |
+          git init agentic-web
+          git -C agentic-web remote add origin https://github.com/cognizant-ai-labs/agentic-web
+          git -C agentic-web fetch --depth 1 origin "$AGENTIC_WEB_COMMIT"
+          git -C agentic-web checkout FETCH_HEAD
+      - name: Build check and tests
+        working-directory: site
+        run: |
+          (cd public && node ../../agentic-web/skills/agentify-website/scripts/build_network.mjs jan_saathi_errands.hocon --manifest agent-manifest.json --check)
+          node --test "tests/agentic/*.test.mjs"
+          node test.js
+      - name: Conformance check on this branch
+        run: |
+          node agentic-web/skills/agentify-website/scripts/serve_site.mjs site/public --port 8080 &
+          sleep 2
+          node agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site
+      - name: Conformance check on the live site
+        if: github.event_name != 'pull_request'
+        run: |
+          # Give Vercel up to 5 minutes to publish the new files.
+          for i in $(seq 30); do
+            curl -fsS -o /dev/null https://yojana-saathi-rho.vercel.app/agent-manifest.json && break
+            sleep 10
+          done
+          node agentic-web/conformance/check_site.mjs https://yojana-saathi-rho.vercel.app/

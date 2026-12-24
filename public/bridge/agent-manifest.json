@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "jan_saathi_errands"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

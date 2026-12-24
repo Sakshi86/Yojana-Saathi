@@ -22,12 +22,13 @@
     doctor: { hi: 'डॉक्टर का पत्र', en: "Treating doctor's letter" },
     proptax: { hi: 'प्रॉपर्टी टैक्स का बिल या रसीद', en: 'Property tax bill or receipt' },
     deed: { hi: 'रजिस्ट्री, अलॉटमेंट पत्र या वसीयत', en: 'Sale deed, allotment letter or will' },
+    heir: { hi: 'वारिस या उत्तराधिकार प्रमाण पत्र', en: 'Legal heir or succession certificate' },
   };
   // How "My details" groups the papers.
   const GROUPS = [
     { hi: 'पहचान और आय', en: 'ID and income', ids: ['aadhaar', 'ration', 'income', 'bank', 'resid', 'caste', 'age', 'photo', 'bpl'] },
     { hi: 'स्वास्थ्य क्लेम', en: 'Health claim', ids: ['policy', 'bills', 'rejection', 'doctor'] },
-    { hi: 'घर और प्रॉपर्टी', en: 'Home and property', ids: ['proptax', 'deed', 'land'] },
+    { hi: 'घर और प्रॉपर्टी', en: 'Home and property', ids: ['proptax', 'deed', 'heir', 'land'] },
     { hi: 'और योजना कागज़', en: 'Other scheme papers', ids: [] }, // everything else
   ];
   const label = (id) => { const d = LABELS[id] || { hi: '', en: id }; return (d.hi && d.hi !== d.en ? d.hi + ' · ' : '') + d.en; };

@@ -8,7 +8,8 @@
     "test": "node test.js",
     "hotline": "node hotline/server.js",
     "test:hotline": "node hotline/test.js && node hotline/claude-test.js",
-    "simulate": "node hotline/simulate.js"
+    "simulate": "node hotline/simulate.js",
+    "test:agentic": "node --test \"tests/agentic/*.test.mjs\""
   },
   "license": "MIT",
   "dependencies": {
