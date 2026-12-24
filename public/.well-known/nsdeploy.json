@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "jan_saathi_errands",
+      "front_man": "errands_desk",
+      "aliases": [
+        "jan_saathi_errands",
+        "errands_desk"
+      ],
+      "url": "jan_saathi_errands"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

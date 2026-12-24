@@ -1,0 +1,87 @@
+{
+  "brand": "Jan Saathi Errands Desk",
+  "networks": [
+    {
+      "name": "jan_saathi_errands",
+      "front_man": "errands_desk",
+      "hocon": "./jan_saathi_errands.network.json",
+      "description": "One desk for a family's government errands in India: schemes and pensions they may get, the papers each errand needs, property tax through Property Tax Saathi, and one checklist to save or share.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "india",
+        "government-schemes",
+        "errands"
+      ],
+      "sample_queries": [
+        "My mother is 62, a widow in Delhi. She lives in the flat my father owned. What help can she get, and what does she owe in house tax?",
+        "Which pension schemes can I get? Use my saved details.",
+        "Which papers am I missing for the widow pension?",
+        "Save these steps to my open items.",
+        "Share the checklist with my brother on WhatsApp.",
+        "Can you apply for the pension for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://property-tax-saathi.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions. The errands desk calls the partner sites in allowed_peers only after the visitor agrees on a card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "jan_saathi_errands",
+    "front_man": "errands_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b6e69"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "jan_saathi_errands",
+        "front_man": "errands_desk",
+        "aliases": [
+          "jan_saathi_errands",
+          "errands_desk"
+        ],
+        "url": "jan_saathi_errands"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "find_schemes",
+      "check_papers",
+      "save_errand_checklist",
+      "share_errand_pack"
+    ]
+  }
+}
