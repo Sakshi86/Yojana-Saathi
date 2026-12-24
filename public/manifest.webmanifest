@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff8f0",
-  "theme_color": "#0b6e69",
+  "background_color": "#f5f6fb",
+  "theme_color": "#4f46e5",
   "lang": "hi",
   "categories": ["utilities", "lifestyle"],
   "icons": [
