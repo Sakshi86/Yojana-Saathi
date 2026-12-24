@@ -150,8 +150,8 @@ In the simulator, type what the caller says (for example `हिंदी` or `I
 
 See [hotline/LIVE-SETUP.md](hotline/LIVE-SETUP.md) for the full checklist with costs. In short:
 
-1. Deploy somewhere that keeps WebSocket connections open: Koyeb's free instance (wakes in seconds, so it works with Twilio), Render's always-on plan (`render.yaml` is included) or any host for the Docker image. Vercel functions can't do this, so the Vercel site stays as it is. Render's free plan takes about a minute to wake, longer than Twilio waits.
-2. Set `TWILIO_AUTH_TOKEN` to the account's auth token, and `ANTHROPIC_API_KEY` if you want Claude to answer. On Koyeb and Render the public address is picked up automatically; elsewhere set `PUBLIC_URL`.
+1. Deploy somewhere that keeps WebSocket connections open: Render's free plan (`render.yaml` is included, and the `Keep hotline awake` GitHub workflow stops it sleeping), Render's always-on plan or any host for the Docker image. Vercel functions can't do this, so the Vercel site stays as it is.
+2. Set `TWILIO_AUTH_TOKEN` to the account's auth token, and `ANTHROPIC_API_KEY` if you want Claude to answer. On Render (and Koyeb) the public address is picked up automatically; elsewhere set `PUBLIC_URL`.
 3. In the Twilio Console, under the phone number's Voice settings, set "A call comes in" to Webhook, `https://YOUR-ADDRESS/voice`, HTTP POST.
 4. Call the number. `GET /voice/health` shows the languages on offer.
 

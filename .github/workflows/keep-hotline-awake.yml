@@ -1,0 +1,26 @@
+# Keeps the phone hotline's free Render server awake.
+# Render's free plan sleeps after 15 minutes with no visits and takes about a minute to wake, longer than
+# Twilio waits for a call to be answered. Visiting /voice/health every few minutes keeps it awake.
+# GitHub can run scheduled jobs late at busy times, so a call after a long gap may still now and then fail.
+# The address comes from the repository variable HOTLINE_URL (Settings > Secrets and variables > Actions >
+# Variables). Without it, the job uses the address Render usually gives a service named yojana-saathi-hotline.
+name: Keep hotline awake
+
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Visit the health page
+        env:
+          HOTLINE_URL: ${{ vars.HOTLINE_URL || 'https://yojana-saathi-hotline.onrender.com' }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "${HOTLINE_URL%/}/voice/health" || true)
+          echo "Health page answered with HTTP ${code:-none}"
