@@ -118,6 +118,12 @@ Edited files. Each one has a line near its top saying that it was changed:
   site offers `website_*` tools. Opening its "website actions connected" line lists the
   page's actions by name and marks the ones that ask first. It also finishes an
   OpenRouter or Otari sign-in before it reads the saved setup.
+- `llm.js` (Jan Saathi) waits and tries again, at most twice, when the provider says it is
+  busy (HTTP 429), unless the reply says the day's free allowance is used up. For a free
+  model on OpenRouter it also names `openrouter/free` as a backup in the request's `models`
+  list, so OpenRouter moves to another free model when the first one is busy.
+- `ui.js` (Jan Saathi) says "Working on it…" while the desk works, instead of the travel
+  demo's "Planning your trip…".
 - `llm.js` keeps Gemini's thought signature (`extra_content`) on each streamed tool call,
   so it goes back to the model on the next step. Gemini 3 refuses that step without it.
   It keeps two tool calls in one step apart when they come with no `index` (Gemini, whose

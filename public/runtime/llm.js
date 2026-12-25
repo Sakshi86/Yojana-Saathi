@@ -9,6 +9,46 @@ function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }
 }
 
+// OpenRouter's free models share a small pool with every other free user, so one is
+// often busy (HTTP 429) for a few seconds. For a free model on OpenRouter, the request
+// names backups that OpenRouter tries in order when the first one is busy or down.
+// openrouter/free is OpenRouter's own router, which picks a free model that supports
+// the request's tools.
+export const OPENROUTER_FREE_FALLBACKS = ["openrouter/free"];
+
+export function openRouterFallbacks(baseUrl, model) {
+  if (hostOf(baseUrl) !== "openrouter.ai") return null;
+  if (!/:free$/.test(model || "") && model !== "openrouter/free") return null;
+  const list = [model, ...OPENROUTER_FREE_FALLBACKS.filter((m) => m !== model)];
+  return list.length > 1 ? list : null;
+}
+
+// A busy reply (HTTP 429) is tried again after a short wait, at most twice, unless it
+// says that the day's free allowance is used up, which waiting a few seconds won't fix.
+export const BUSY_RETRY_WAITS_MS = [2500, 6000];
+const MAX_RETRY_AFTER_MS = 10000;
+
+export function isDailyLimit(text) {
+  return /per[- ]day|daily|free-models-per-day/i.test(String(text || ""));
+}
+
+export function busyWaitMs(attempt, retryAfterHeader) {
+  const base = BUSY_RETRY_WAITS_MS[attempt];
+  if (base === undefined) return null;
+  const secs = Number(retryAfterHeader);
+  if (Number.isFinite(secs) && secs > 0) return Math.min(secs * 1000, MAX_RETRY_AFTER_MS);
+  return base;
+}
+
+function waitMs(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return; }
+    const t = setTimeout(() => { signal?.removeEventListener?.("abort", onAbort); resolve(); }, ms);
+    const onAbort = () => { clearTimeout(t); reject(signal.reason); };
+    signal?.addEventListener?.("abort", onAbort, { once: true });
+  });
+}
+
 export function isMockResponse(configuredMock, routeKind, model) {
   return !!configuredMock || routeKind === "mock" || /neuro-san-mock/.test(model || "");
 }
@@ -96,6 +136,8 @@ export class LlmClient {
       body.tools = tools;
       body.tool_choice = "auto";
     }
+    const fallbacks = openRouterFallbacks(this.baseUrl, model);
+    if (fallbacks) body.models = fallbacks;
 
     try {
       if (this.baseUrl === "browser://mock") {
@@ -124,14 +166,24 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        signal,
-      });
+      let resp;
+      let txt = "";
+      for (let attempt = 0; ; attempt++) {
+        resp = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal,
+        });
+        if (resp.ok) break;
+        txt = await resp.text().catch(() => "");
+        if (resp.status !== 429 || this.publisherFunded || isDailyLimit(txt)) break;
+        const wait = busyWaitMs(attempt, resp.headers.get("Retry-After"));
+        if (wait === null) break;
+        this.trace?.update(span, { busyRetry: attempt + 1, waitMs: wait });
+        await waitMs(wait, signal);
+      }
       if (!resp.ok) {
-        const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used
         // up, say) is written for the visitor, so show it as it is. The trace keeps the
         // status, and an empty body falls back to the usual message.
