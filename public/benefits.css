@@ -1,16 +1,16 @@
 /* Consent screen and operator view (document fetch and application packs). Builds on style.css and saathi.css. */
-.samplebar { background: var(--haldi); color: var(--ink); font-weight: 800; text-align: center; padding: 8px 12px; border-bottom: 2px solid var(--ink); font-size: .92rem; }
-.panel { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 14px; margin: 0 3px 16px 0; box-shadow: var(--stamp); }
+.samplebar { background: var(--haldi); color: var(--ink); font-weight: 800; text-align: center; padding: 8px 12px; border-bottom: 1px solid var(--edge); font-size: .92rem; }
+.panel { background: #fff; border: 1px solid var(--edge); border-radius: var(--r); padding: 14px; margin: 0 3px 16px 0; box-shadow: var(--stamp); }
 .panel h2 { margin: 0 0 8px; font-size: 1.15rem; color: var(--neem); }
 .panel p { margin: 6px 0; }
 .muted { color: var(--muted); font-size: .9rem; }
 .hi { display: block; }
 .en { display: block; color: var(--muted); font-size: .92em; }
-.textin, .field input[type=text], .field input[type=tel] { font-size: 1.05rem; padding: 10px 12px; min-height: 50px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; }
+.textin, .field input[type=text], .field input[type=tel] { font-size: 1.05rem; padding: 10px 12px; min-height: 50px; border: 1px solid var(--edge); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .btnrow .btn { flex: 1 1 160px; min-height: 50px; font-size: 1rem; }
-.btn.small { min-height: 40px; font-size: .92rem; padding: 6px 10px; box-shadow: 2px 2px 0 var(--ink); }
+.btn.small { min-height: 40px; font-size: .92rem; padding: 6px 10px; box-shadow: none; }
 .checklist { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
 .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
 .checklist input { width: 22px; height: 22px; accent-color: var(--neem); flex: none; margin-top: 2px; }
@@ -19,7 +19,7 @@
 .err { color: var(--sindoor); font-weight: 700; min-height: 1.2em; margin: 6px 0 0; }
 .ok { color: var(--neem); font-weight: 800; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 3px 14px 0; }
-.stats div { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.stats div { background: #fff; border: 1px solid var(--edge); border-radius: 12px; padding: 8px 6px; text-align: center; }
 .stats b { display: block; font-size: 1.5rem; line-height: 1.1; }
 .stats span { font-size: .78rem; color: var(--muted); }
 .cases { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -29,13 +29,13 @@
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .chip { font-size: .8rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--teal-l); border: 1px solid var(--neem); }
 .chip.miss { background: var(--haldi-l); border-color: #b77900; }
-.badge2 { display: inline-block; font-size: .82rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
+.badge2 { display: inline-block; font-size: .82rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--edge); white-space: nowrap; }
 .badge2.likely { background: #d9f2e3; }
 .badge2.check { background: var(--haldi-l); }
 .badge2.not { background: #eee; color: #555; }
 .badge2.ready { background: var(--neem); color: #fff; }
 .badge2.filed { background: var(--indigo-l); }
-.pack { background: #fff; border: 2px solid var(--ink); border-left: 9px solid var(--neem); border-radius: 14px; padding: 12px; margin: 0 3px 14px 0; box-shadow: var(--stamp); }
+.pack { background: #fff; border: 1px solid var(--edge); border-left: 5px solid var(--neem); border-radius: var(--r); padding: 12px; margin: 0 3px 14px 0; box-shadow: var(--stamp); }
 .pack.not { border-left-color: #aaa; opacity: .85; }
 .pack.check { border-left-color: var(--haldi); }
 .pack h3 { margin: 0; font-size: 1.1rem; color: var(--neem); }
