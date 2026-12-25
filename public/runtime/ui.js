@@ -886,7 +886,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const ev = e.detail;
     if (ev.phase === "start") {
       switch (ev.kind) {
-        case "run": for (const k of nodeStatus.keys()) nodeStatus.set(k, "idle"); setActive(localHost, "Planning your trip…"); break;
+        case "run": for (const k of nodeStatus.keys()) nodeStatus.set(k, "idle"); setActive(localHost, "Working on it…"); break;
         case "remote_fetch":
           ensureRemoteNode(ev.peerOrigin, { network: ev.network, url: ev.url });
           setActive(ev.peerOrigin, `Loading ${labelOf(ev.peerOrigin)}…`);

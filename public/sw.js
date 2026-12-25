@@ -1,6 +1,6 @@
 // Service worker: lets Yojana Saathi open fast, install on the phone, and match schemes offline.
 // Bump VERSION whenever the app files change so phones pick up the new version.
-const VERSION = 'v15';
+const VERSION = 'v16';
 const SHELL = `ys-shell-${VERSION}`;
 const DATA = 'ys-data';
 const SHELL_FILES = ['/', '/index.html', '/style.css', '/i18n.js', '/parse.js', '/match.js', '/app.js', '/yojana.html', '/profile.html', '/saathi.js', '/saathi.css', '/profile.js', '/claim.html', '/claim.js', '/ghar.html', '/ghar.js', '/wallet.js', '/benefits.css', '/operator.html', '/operator.js', '/consent.html', '/consent.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
