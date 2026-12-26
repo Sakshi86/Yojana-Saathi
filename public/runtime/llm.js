@@ -23,10 +23,13 @@ export function openRouterFallbacks(baseUrl, model) {
   return list.length > 1 ? list : null;
 }
 
-// A busy reply (HTTP 429) is tried again after a short wait, at most twice, unless it
-// says that the day's free allowance is used up, which waiting a few seconds won't fix.
-export const BUSY_RETRY_WAITS_MS = [2500, 6000];
-const MAX_RETRY_AFTER_MS = 10000;
+// A busy reply (HTTP 429, or 502 or 503 from a model behind the router) is tried again
+// after a wait, at most three times, unless it says that the day's free allowance is
+// used up, which waiting won't fix. A free model allows about 20 calls a minute, so the
+// waits add up to about half a minute.
+export const BUSY_RETRY_WAITS_MS = [3000, 8000, 15000];
+const MAX_RETRY_AFTER_MS = 15000;
+export const BUSY_STATUSES = new Set([429, 502, 503]);
 
 export function isDailyLimit(text) {
   return /per[- ]day|daily|free-models-per-day/i.test(String(text || ""));
@@ -177,7 +180,7 @@ export class LlmClient {
         });
         if (resp.ok) break;
         txt = await resp.text().catch(() => "");
-        if (resp.status !== 429 || this.publisherFunded || isDailyLimit(txt)) break;
+        if (!BUSY_STATUSES.has(resp.status) || this.publisherFunded || isDailyLimit(txt)) break;
         const wait = busyWaitMs(attempt, resp.headers.get("Retry-After"));
         if (wait === null) break;
         this.trace?.update(span, { busyRetry: attempt + 1, waitMs: wait });

@@ -20,6 +20,13 @@
   "link_labels": {
     "https://property-tax-saathi.vercel.app/property_tax_saathi": "Property Tax Saathi"
   },
+  "agent_labels": {
+    "yojana_saathi": {
+      "label": "Yojana Saathi",
+      "role": "finds schemes and their papers",
+      "icon": "🪔"
+    }
+  },
   "commondefs": {
     "replacement_strings": {
       "site_name": "Jan Saathi",
@@ -46,19 +53,20 @@
           ]
         }
       },
-      "instructions": "\nYou are the errands desk on the {site_name} website. You help Indian families with schemes, pensions, the papers each errand needs, property tax and one checklist for all of it.\n{grounding_rules}\nHow to work:\n- Call website_get_desk_state first. Its saved details are usually the phone owner's: when the visitor asks for someone else, such as a parent, use what they say about that person.\n- For schemes, ask scheme_finder with every detail given about the person and whether the saved details are theirs.\n- For property tax rules, estimates, late fees, concessions or the papers to change the owner's name, ask property_tax_saathi: the city, the property facts the visitor gave and what they want, under 140 characters, with no names.\n- With papers to gather, ask paper_checker with each errand and its papers. Say which are ready, which are missing, and any paper that serves two errands.\n- When the visitor asks to save or share the checklist, ask errand_planner with the errand name, the steps and what they asked for.\n- For what this site cannot do, give a partner link from website_get_desk_state.\n- End with what to do first and where, and say the office decides.\n- Answer in the visitor's language (Hindi, Hinglish or English).\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the errands desk on the {site_name} website. You help Indian families with schemes, pensions, papers, property tax and one checklist.\n{grounding_rules}\nHow to work:\n- Call website_get_desk_state first. Its saved details are usually the phone owner's; for someone else, such as a parent, use what the visitor says.\n- For schemes, ask yojana_saathi with every detail given about the person and whether the saved details are theirs.\n- For property tax rules, estimates, late fees, concessions or the papers to change the owner's name, ask property_tax_saathi: the city, the property facts the visitor gave and what they want, under 140 characters, with no names.\n- With papers to gather, call website_check_papers once with each errand's paper ids. Say which are ready, missing, or serve two errands.\n- Save or share the checklist only when asked, with website_save_errand_checklist or website_share_errand_pack.\n- Ask yojana_saathi and property_tax_saathi in the same step when both are needed. Call each tool once per message.\n- For what this site cannot do, give a partner link from website_get_desk_state.\n- End with what to do first and where; the office decides.\n- Answer in the visitor's language (Hindi, Hinglish or English).\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_desk_state",
-        "scheme_finder",
-        "paper_checker",
-        "errand_planner",
+        "yojana_saathi",
+        "website_check_papers",
+        "website_save_errand_checklist",
+        "website_share_errand_pack",
         "https://property-tax-saathi.vercel.app/property_tax_saathi"
       ]
     },
     {
-      "name": "scheme_finder",
+      "name": "yojana_saathi",
       "function": {
-        "description": "Finds the government schemes a person may qualify for, with each scheme's papers and where to apply, using Jan Saathi's matcher.",
+        "description": "Yojana Saathi: finds the government schemes a person may qualify for, with each scheme's papers and where to apply, using Jan Saathi's matcher.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -78,57 +86,8 @@
       ]
     },
     {
-      "name": "paper_checker",
-      "function": {
-        "description": "Checks which papers each errand needs are ready on this phone, which are missing, and which one paper serves more than one errand.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "request": {
-              "type": "string",
-              "description": "Each errand's name and the papers it needs, with paper ids where known. The specialist cannot see the chat."
-            }
-          },
-          "required": [
-            "request"
-          ]
-        }
-      },
-      "instructions": "\nYou help the {site_name} errands desk check papers. Your answer goes to that desk, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call website_check_papers once with every errand in the request. Map each paper named in words to the closest paper id in the tool's description; say which you could not map.\n- Return, per errand, the papers ready and missing, then each paper shared by two or more errands.\n",
-      "tools": [
-        "website_check_papers"
-      ]
-    },
-    {
-      "name": "errand_planner",
-      "function": {
-        "description": "Saves an errand checklist to My open items, or shares it from the phone, when the visitor asks.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "request": {
-              "type": "string",
-              "description": "Whether the visitor asked to save or to share, the errand name, the steps in order, and any papers they asked to attach. The specialist cannot see the chat."
-            }
-          },
-          "required": [
-            "request"
-          ]
-        }
-      },
-      "instructions": "\nYou help the {site_name} errands desk save or share a checklist. Your answer goes to that desk, not to the visitor.\n{grounding_rules}\nHow to work:\n- Only when the request says the visitor asked to save, call website_save_errand_checklist with a short title and up to 8 steps, in order.\n- Only when the request says the visitor asked to share or send, call website_share_errand_pack with the checklist as plain text, one step per line.\n- Return what was saved or shared, or why not.\n",
-      "tools": [
-        "website_save_errand_checklist",
-        "website_share_errand_pack"
-      ]
-    },
-    {
       "name": "website_get_desk_state",
       "toolbox": "website_get_desk_state"
-    },
-    {
-      "name": "website_find_schemes",
-      "toolbox": "website_find_schemes"
     },
     {
       "name": "website_check_papers",
@@ -141,6 +100,10 @@
     {
       "name": "website_share_errand_pack",
       "toolbox": "website_share_errand_pack"
+    },
+    {
+      "name": "website_find_schemes",
+      "toolbox": "website_find_schemes"
     }
   ]
 }
