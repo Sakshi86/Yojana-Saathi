@@ -23,6 +23,12 @@ export class ProviderHttpError extends Error {
   static MAX_BODY = 2000;
 
   /**
+   * Words in a 429 reply that mean the day's free allowance is used up, such as
+   * OpenRouter's "free-models-per-day".
+   */
+  static DAILY_LIMIT = /free-models-per-day|per[- ]day|daily limit/i;
+
+  /**
    * Make the error.
    *
    * :param message: The short message for the visitor.
@@ -50,6 +56,12 @@ export class ProviderHttpError extends Error {
     text = key ? String(text || "").split(key).join("[key removed]") : String(text || "");
     const host = ProviderHttpError.hostOf(baseUrl);
     const provider = host ? `The AI provider at ${host}` : "The AI provider";
+    if (status === 429 && ProviderHttpError.DAILY_LIMIT.test(text)) {
+      // Waiting a minute won't help, so say when the free allowance comes back.
+      const message = `${provider} says today's free AI requests are used up (HTTP 429). ` +
+        "Free limits usually reset at midnight UTC (5:30 AM in India). Until then, use another key or provider in ⚙ AI model settings.";
+      return new ProviderHttpError(message, status, String(text || "").slice(0, ProviderHttpError.MAX_BODY));
+    }
     let message = `${provider} ${ProviderHttpError.whatHappened(status)} (HTTP ${status}).`;
     const advice = ProviderHttpError.whatToDo(status);
     if (advice) {
