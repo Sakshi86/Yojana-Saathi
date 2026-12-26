@@ -697,6 +697,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // page: async ({ text, error }) => Markdown, or "" to show the error alone.
   async function siteFallbackAnswer(text, error) {
     if (typeof engine.onModelUnavailable !== "function") return "";
+    // A refused key or a stopped turn is the visitor's to fix or chose, so show it as it is.
+    if (error?.status === 401 || error?.status === 403 || error?.name === "AbortError") return "";
     try {
       statusText.textContent = "Answering from this site's own tools…";
       const answer = await engine.onModelUnavailable({ text, error });
