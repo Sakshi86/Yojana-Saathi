@@ -25,16 +25,24 @@ test("busy reply is retried, then succeeds; body names the backups", async () =>
   assert.deepEqual(bodies[0].models, ["google/gemma-4-31b-it:free", "openrouter/free"]);
 });
 
-test("gives up after two retries with the usual message", async () => {
+test("gives up after three retries with the usual message", async () => {
   let n = 0; globalThis.fetch = async () => { n++; return busy(); };
   const c = new LlmClient({ baseUrl: "https://openrouter.ai/api/v1", apiKey: "k" });
   await assert.rejects(c.chat({ model: "google/gemma-4-31b-it:free", messages: [] }), /limit/);
-  assert.equal(n, 3);
+  assert.equal(n, 4);
+});
+
+test("a 503 from the model behind the router is retried too", async () => {
+  let n = 0;
+  globalThis.fetch = async () => { n++; return n < 2 ? new Response("{}", { status: 503, headers: { "Retry-After": "0.01" } }) : sse("ok"); };
+  const c = new LlmClient({ baseUrl: "https://openrouter.ai/api/v1", apiKey: "k" });
+  const r = await c.chat({ model: "google/gemma-4-31b-it:free", messages: [] });
+  assert.equal(r.content, "ok"); assert.equal(n, 2);
 });
 
 test("daily allowance used up is not retried", async () => {
   let n = 0; globalThis.fetch = async () => { n++; return busy("Rate limit exceeded: free-models-per-day"); };
   const c = new LlmClient({ baseUrl: "https://openrouter.ai/api/v1", apiKey: "k" });
-  await assert.rejects(c.chat({ model: "google/gemma-4-31b-it:free", messages: [] }));
+  await assert.rejects(c.chat({ model: "google/gemma-4-31b-it:free", messages: [] }), /used up.*5:30 AM/);
   assert.equal(n, 1); assert.ok(isDailyLimit("free-models-per-day"));
 });

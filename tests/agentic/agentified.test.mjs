@@ -172,9 +172,9 @@ class AgentifiedSiteTest {
    * :return: The tool entry, or undefined when the front agent is not offered it.
    */
   static async tool(loaded, ctx, name) {
-    // On this site the planner agent, not the front agent, holds the save and the share.
+    // The front agent holds most actions; Yojana Saathi holds the scheme finder.
     let agent = loaded.network.findFrontMan();
-    for (const candidate of ["errands_desk", "scheme_finder", "paper_checker", "errand_planner"]) {
+    for (const candidate of ["errands_desk", "yojana_saathi"]) {
       if ((loaded.network.getAgentSpec(candidate).tools || []).includes(`website_${name}`)) {
         agent = candidate;
         break;
@@ -989,7 +989,7 @@ class AgentifiedSiteTest {
     const loaded = await AgentifiedSiteTest.load();
     const registry = await AgentifiedSiteTest.registry();
     const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
-    // The finder is the scheme_finder agent's tool, so call the action directly.
+    // The finder is the yojana_saathi agent's tool, so call the action directly.
     const plan = registry.prepare({
       kind: "action",
       action: AgentifiedSiteTest.ref(registry, "find_schemes"),

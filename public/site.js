@@ -52,6 +52,12 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // When the AI model can't answer (a busy free model, or the day's free requests used
+      // up), answer from the site's own tools instead of showing only the error.
+      booted.engine.onModelUnavailable = async ({ text, error }) => {
+        const { quickAnswer } = await import("./quick-answer.js");
+        return quickAnswer(booted.engine, text, error);
+      };
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."

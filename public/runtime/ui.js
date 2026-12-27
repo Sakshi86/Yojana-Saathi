@@ -680,7 +680,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
       turnStatusController.clear();
-      addBubble(msgs, "bot", "⚠️ " + err.message);
+      // When the model could not answer, the page may still answer from its own tools.
+      const fallback = await siteFallbackAnswer(text, err);
+      if (fallback) renderMarkdown(addBubble(msgs, "bot", ""), fallback);
+      else addBubble(msgs, "bot", "⚠️ " + err.message);
     } finally {
       turnStatusController.clear();
       if (activeTurnStream === stream) activeTurnStream = null;
@@ -688,6 +691,22 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       currentBot = null;
     }
     return true;
+  }
+  // The page's own answer for a message the model could not answer, such as when a free
+  // model is busy or its daily limit is used up. engine.onModelUnavailable is set by the
+  // page: async ({ text, error }) => Markdown, or "" to show the error alone.
+  async function siteFallbackAnswer(text, error) {
+    if (typeof engine.onModelUnavailable !== "function") return "";
+    // A refused key or a stopped turn is the visitor's to fix or chose, so show it as it is.
+    if (error?.status === 401 || error?.status === 403 || error?.name === "AbortError") return "";
+    try {
+      statusText.textContent = "Answering from this site's own tools…";
+      const answer = await engine.onModelUnavailable({ text, error });
+      return typeof answer === "string" ? answer.trim() : "";
+    } catch (fallbackError) {
+      console.warn("The page's own answer failed", fallbackError);
+      return "";
+    }
   }
   const send = () => {
     const text = (input.value || "").trim();
@@ -800,6 +819,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const b = splitBrand(manifest?.brand || net?.name);
     nodeMeta.set(localHost, { label: b.label || net?.name, role: "your concierge", icon: b.icon, kind: "local" });
   }
+  // This site's own helper agents that the network lists under agent_labels, such as
+  // {"yojana_saathi": {"label": "Yojana Saathi", "role": "finds schemes", "icon": "🪔"}}.
+  // Each gets its own node, lit while it works. Agents not listed stay in the concierge's.
+  const agentKey = (name) => `agent:${name}`;
+  const agentSpans = new Map(); // span id of a listed agent's run -> its node key
+  for (const [name, spec] of Object.entries(net?.config?.agent_labels || {})) {
+    if (!spec || typeof spec !== "object" || !net.getAgentSpec(name)) continue;
+    nodeMeta.set(agentKey(name), {
+      label: String(spec.label || name), role: String(spec.role || "helper agent"),
+      icon: String(spec.icon || "🤝"), kind: "agent", agent: name, address: `${localHost} · ${name}`,
+    });
+  }
   const frontSpec = net?.getAgentSpec(net.findFrontMan());
   for (const ref of frontSpec?.tools || []) {
     const c = net.classifyTool(ref);
@@ -898,7 +929,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         case "mcp_call": setActive(ev.peerOrigin, `Asking ${labelOf(ev.peerOrigin)}…`); break;
         case "rest_call": statusText.textContent = `Checking ${labelOf(ev.origin)} systems…`; break;
         case "tool_call": statusText.textContent = `Running ${ev.tool}…`; break;
-        case "model_call": if (nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined); break;
+        case "agent":
+          if (ev.origin === localHost && nodeMeta.has(agentKey(ev.agent))) {
+            agentSpans.set(ev.id, agentKey(ev.agent));
+            setActive(agentKey(ev.agent), `Asking ${labelOf(agentKey(ev.agent))}…`);
+          }
+          break;
+        case "model_call":
+          // A listed helper agent's own model call keeps its node lit.
+          if (agentSpans.has(ev.parent)) setActive(agentSpans.get(ev.parent));
+          else if (nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined);
+          break;
         default: break;
       }
     } else if (ev.phase === "end" && ev.kind === "remote_fetch") {
@@ -1071,11 +1112,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     let instructions = "";
     if (meta.kind === "local") {
       instructions = net.getAgentSpec(net.findFrontMan())?.instructions?.trim() || "";
+    } else if (meta.kind === "agent") {
+      instructions = net.getAgentSpec(meta.agent)?.instructions?.trim() || "";
     } else {
       const sess = [...(engine.registry?.cache?.values() || [])].find((s) => { try { return new URL(s.base).host === host; } catch { return false; } });
       if (sess) instructions = sess.network.getAgentSpec(sess.network.findFrontMan())?.instructions?.trim() || "";
     }
-    const acts = trace.events.filter((ev) => ev.phase !== "update" && (ev.origin === host || ev.peerOrigin === host)).map(friendlyActivity).filter(Boolean);
+    const mine = meta.kind === "agent"
+      ? (ev) => agentSpans.get(ev.id) === host || agentSpans.get(ev.parent) === host
+      : (ev) => ev.origin === host || ev.peerOrigin === host;
+    const acts = trace.events.filter((ev) => ev.phase !== "update" && mine(ev)).map(friendlyActivity).filter(Boolean);
     modalCard.innerHTML = trustedHtml(
       `<button class="ns-modal-close" title="Close">×</button>` +
       `<h4>${escapeHtml(meta.icon)} ${escapeHtml(meta.label)}</h4>` +
