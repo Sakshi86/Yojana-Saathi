@@ -113,3 +113,15 @@ test("the desk is the only AI agent, so a question takes fewer AI calls", async 
   assert.deepEqual(agents.map((t) => t.name), ["errands_desk"]);
   assert.ok(!net.tools.some((t) => t.name === "yojana_saathi"));
 });
+
+test("with no AI connected yet, the quick answer says so and how to connect one", () => {
+  const error = Object.assign(new Error("No AI provider is connected in this browser yet."), { code: "no_key" });
+  assert.match(reasonLine(error), /No AI provider is connected/);
+  assert.match(reasonLine(error), /AI model settings/);
+});
+
+test("the chat answers from the site's own tools before asking for a key", async () => {
+  const ui = await readFile(new URL("../../public/runtime/ui.js", import.meta.url), "utf8");
+  const turn = ui.slice(ui.indexOf("async function runUserTurn"));
+  assert.ok(turn.indexOf('code: "no_key"') > 0 && turn.indexOf('code: "no_key"') < turn.indexOf("validateConfiguredModel()"));
+});

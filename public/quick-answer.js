@@ -114,6 +114,7 @@ export async function partnerCityRules(engine, city) {
 /** Why the model didn't answer, in one short sentence. */
 export function reasonLine(error) {
   const message = String((error && error.message) || "");
+  if (error && error.code === "no_key") return "No AI provider is connected in this browser yet, so this answer comes straight from the site's own tools, without AI. Connect one in ⚙ AI model settings below for a fuller answer.";
   if (/used up/i.test(message)) return "Today's free AI requests are used up (they usually come back at 5:30 AM India time), so this answer comes straight from the site's own tools, without AI.";
   if (error && (error.status === 429 || error.status >= 500 || /limit|busy/i.test(message))) return "The free AI model is busy right now, so this answer comes straight from the site's own tools, without AI. Ask again in a minute for a fuller answer.";
   if (error && error.name === "TimeoutError") return "The AI model took too long, so this answer comes straight from the site's own tools, without AI.";
@@ -207,5 +208,8 @@ export async function quickAnswer(engine, text, error) {
     return `**Quick answer from Jan Saathi's own tools.** ${reasonLine(error)}\n\nTell me the person's state, age and whether they are a widow, farmer, student or worker, and I can list schemes. For property tax, name the city: Delhi, Bengaluru or Mumbai.`;
   }
   const answer = compose({ reason: reasonLine(error), schemes, papers, city, partner, forSomeoneElse: !args.useSavedDetails });
-  return DEVANAGARI.test(text) ? `${answer}\n\n_(AI मॉडल अभी व्यस्त है, इसलिए यह जवाब साइट के अपने टूल से है।)_` : answer;
+  const hindiNote = error && error.code === "no_key"
+    ? "(इस ब्राउज़र में अभी कोई AI जुड़ा नहीं है, इसलिए यह जवाब साइट के अपने टूल से है।)"
+    : "(AI मॉडल अभी व्यस्त है, इसलिए यह जवाब साइट के अपने टूल से है।)";
+  return DEVANAGARI.test(text) ? `${answer}\n\n_${hindiNote}_` : answer;
 }

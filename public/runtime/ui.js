@@ -653,6 +653,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     }
     text = (text || "").trim();
     if (!text || activeTurnStream) return false;
+    // With no AI connected in this browser yet, the page may still answer from its own
+    // tools, with a line on how to connect one for a fuller answer.
+    if (!engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo")
+      && typeof engine.onModelUnavailable === "function") {
+      input.value = "";
+      addBubble(msgs, "user", text);
+      const noKey = Object.assign(new Error("No AI provider is connected in this browser yet."), { code: "no_key" });
+      const fallback = await siteFallbackAnswer(text, noKey);
+      if (fallback) {
+        renderMarkdown(addBubble(msgs, "bot", ""), fallback);
+        statusText.textContent = "Connect an AI provider in ⚙ AI model settings for fuller answers.";
+        requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+        return true;
+      }
+      input.value = text;
+      msgs.lastElementChild?.remove();
+    }
     if (!await validateConfiguredModel()) return false;
     input.value = "";
     addBubble(msgs, "user", text);
