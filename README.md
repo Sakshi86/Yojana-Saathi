@@ -45,10 +45,13 @@ to "My open items" or shares it from the phone's share menu. Its network URL is:
 
     https://yojana-saathi-rho.vercel.app/jan_saathi_errands
 
-It has two agents: `errands_desk` answers the visitor, reads the document wallet and saves
-or shares the checklist itself, and `yojana_saathi` runs the app's own matcher
-(`public/match.js` on `/api/schemes`). The chat shows Yojana Saathi beside Property Tax
-Saathi in its agents panel. Keeping the agents few keeps each question to fewer AI calls.
+It has one AI agent, `errands_desk`, which answers the visitor, reads the document wallet and
+saves or shares the checklist itself. Yojana Saathi is its `website_yojana_saathi` tool: it
+runs the app's own matcher (`public/match.js` on `/api/schemes`) and the paper check in one
+step with no AI call. The chat shows Yojana Saathi beside Property Tax Saathi in its agents
+panel. The desk calls Yojana Saathi and Property Tax Saathi together in its first step and
+answers in its second, so a question takes about four AI calls in all (two on each site),
+which lets a free OpenRouter key answer about a dozen questions a day.
 When no AI model can answer (a free key's daily limit, or a busy provider), the chat still
 answers from the site's own tools and Property Tax Saathi's city rules (`public/quick-answer.js`).
 Saving runs when the visitor asks;
