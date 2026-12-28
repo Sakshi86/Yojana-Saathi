@@ -821,14 +821,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   }
   // This site's own helper agents that the network lists under agent_labels, such as
   // {"yojana_saathi": {"label": "Yojana Saathi", "role": "finds schemes", "icon": "🪔"}}.
-  // Each gets its own node, lit while it works. Agents not listed stay in the concierge's.
+  // A name can also be one of the front agent's own tools, such as a website_ action
+  // that answers without a model call. Each gets its own node, lit while it works.
+  // Agents and tools not listed stay in the concierge's.
   const agentKey = (name) => `agent:${name}`;
-  const agentSpans = new Map(); // span id of a listed agent's run -> its node key
+  const agentSpans = new Map(); // span id of a listed agent's or tool's run -> its node key
+  const frontTools = new Set(net?.getAgentSpec(net.findFrontMan())?.tools || []);
   for (const [name, spec] of Object.entries(net?.config?.agent_labels || {})) {
-    if (!spec || typeof spec !== "object" || !net.getAgentSpec(name)) continue;
+    if (!spec || typeof spec !== "object" || !(net.getAgentSpec(name) || frontTools.has(name))) continue;
     nodeMeta.set(agentKey(name), {
       label: String(spec.label || name), role: String(spec.role || "helper agent"),
       icon: String(spec.icon || "🤝"), kind: "agent", agent: name, address: `${localHost} · ${name}`,
+      tool: !net.getAgentSpec(name),
     });
   }
   const frontSpec = net?.getAgentSpec(net.findFrontMan());
@@ -929,6 +933,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         case "mcp_call": setActive(ev.peerOrigin, `Asking ${labelOf(ev.peerOrigin)}…`); break;
         case "rest_call": statusText.textContent = `Checking ${labelOf(ev.origin)} systems…`; break;
         case "tool_call": statusText.textContent = `Running ${ev.tool}…`; break;
+        case "tool":
+          // A listed tool lights its own node while it runs.
+          if (nodeMeta.has(agentKey(ev.tool))) {
+            agentSpans.set(ev.id, agentKey(ev.tool));
+            setActive(agentKey(ev.tool), `Asking ${labelOf(agentKey(ev.tool))}…`);
+          }
+          break;
         case "agent":
           if (ev.origin === localHost && nodeMeta.has(agentKey(ev.agent))) {
             agentSpans.set(ev.id, agentKey(ev.agent));
@@ -1102,6 +1113,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       case "rest_call": return ev.phase === "end" ? `Backend call: ${ev.url}` : null;
       case "model_call": return ev.phase === "end" ? `LLM call (${ev.model || "?"})${ev.mock ? " [mock]" : ""}` : null;
       case "agent": return ev.phase === "start" ? `Agent “${ev.agent}” started` : null;
+      case "tool": return ev.phase === "end" && ev.toolKind === "website" ? `Answered from this site's own data (${ev.tool}, no AI call)` : null;
       default: return null;
     }
   }
@@ -1112,6 +1124,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     let instructions = "";
     if (meta.kind === "local") {
       instructions = net.getAgentSpec(net.findFrontMan())?.instructions?.trim() || "";
+    } else if (meta.kind === "agent" && meta.tool) {
+      instructions = "Answers in one step from this site's own data, with no AI call.";
     } else if (meta.kind === "agent") {
       instructions = net.getAgentSpec(meta.agent)?.instructions?.trim() || "";
     } else {

@@ -21,7 +21,7 @@
     "https://property-tax-saathi.vercel.app/property_tax_saathi": "Property Tax Saathi"
   },
   "agent_labels": {
-    "yojana_saathi": {
+    "website_yojana_saathi": {
       "label": "Yojana Saathi",
       "role": "finds schemes and their papers",
       "icon": "🪔"
@@ -53,10 +53,10 @@
           ]
         }
       },
-      "instructions": "\nYou are the errands desk on the {site_name} website. You help Indian families with schemes, pensions, papers, property tax and one checklist.\n{grounding_rules}\nHow to work:\n- Call website_get_desk_state first. Its saved details are usually the phone owner's; for someone else, such as a parent, use what the visitor says.\n- For schemes, ask yojana_saathi with every detail given about the person and whether the saved details are theirs.\n- For property tax rules, estimates, late fees, concessions or the papers to change the owner's name, ask property_tax_saathi: the city, the property facts the visitor gave and what they want, under 140 characters, with no names.\n- With papers to gather, call website_check_papers once with each errand's paper ids. Say which are ready, missing, or serve two errands.\n- Save or share the checklist only when asked, with website_save_errand_checklist or website_share_errand_pack.\n- Ask yojana_saathi and property_tax_saathi in the same step when both are needed. Call each tool once per message.\n- For what this site cannot do, give a partner link from website_get_desk_state.\n- End with what to do first and where; the office decides.\n- Answer in the visitor's language (Hindi, Hinglish or English).\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the errands desk on the {site_name} website. You help Indian families with schemes, papers, property tax and one checklist.\n{grounding_rules}\nHow to work, in as few steps as you can (each is one call to a free AI with a small daily limit):\n- In step one, call every tool the message needs together; answer in step two. Never call a tool twice.\n- For schemes, pensions or their papers, call website_yojana_saathi (Yojana Saathi) with every detail given; useSavedDetails false when it is for someone else, such as a parent; senior in needs for anyone 60 or over. Its papersCheck says which papers are ready, missing or shared.\n- For property tax (rules, estimates, late fees, name change), ask property_tax_saathi: city, property facts and what they want, under 140 characters, no names.\n- Call website_get_desk_state only when asked what is saved, which papers are ready or about open errands. Property Tax Saathi's link is https://property-tax-saathi.vercel.app/ without it.\n- Call website_check_papers only for errands Yojana Saathi did not cover.\n- Save or share the checklist only when asked.\n- End with what to do first and where; the office decides. Answer in the visitor's language.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
+        "website_yojana_saathi",
         "website_get_desk_state",
-        "yojana_saathi",
         "website_check_papers",
         "website_save_errand_checklist",
         "website_share_errand_pack",
@@ -64,26 +64,8 @@
       ]
     },
     {
-      "name": "yojana_saathi",
-      "function": {
-        "description": "Yojana Saathi: finds the government schemes a person may qualify for, with each scheme's papers and where to apply, using Jan Saathi's matcher.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "request": {
-              "type": "string",
-              "description": "Who the help is for and every detail the visitor gave: state, gender, age, income, work, category, topics, and whether the saved details are that person's. The specialist cannot see the chat."
-            }
-          },
-          "required": [
-            "request"
-          ]
-        }
-      },
-      "instructions": "\nYou help the {site_name} errands desk find schemes. Your answer goes to that desk, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call website_find_schemes once with the details in the request. Set useSavedDetails to false when the help is for someone other than the phone owner. Add senior to needs for anyone 60 or over.\n- Return each scheme's name, benefit, papers with their ids, and where to apply, plus any details that were missing. If none match, say so and which details could change that.\n",
-      "tools": [
-        "website_find_schemes"
-      ]
+      "name": "website_yojana_saathi",
+      "toolbox": "website_yojana_saathi"
     },
     {
       "name": "website_get_desk_state",
@@ -100,10 +82,6 @@
     {
       "name": "website_share_errand_pack",
       "toolbox": "website_share_errand_pack"
-    },
-    {
-      "name": "website_find_schemes",
-      "toolbox": "website_find_schemes"
     }
   ]
 }

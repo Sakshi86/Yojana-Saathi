@@ -213,6 +213,20 @@ export async function findSchemes(args, matchSchemes) {
 }
 
 /**
+ * Yojana Saathi's whole answer in one read, with no AI call: the schemes the person may
+ * get, and for the first three, which of their papers are ready on this phone, which are
+ * missing, and which one paper serves more than one of them.
+ */
+export async function yojanaSaathi(args, matchSchemes) {
+  const found = await findSchemes(args, matchSchemes);
+  const errands = found.schemes.slice(0, 3).map((s) => ({
+    name: String(s.name || s.id).slice(0, 80),
+    paperIds: s.papers.map((p) => p.id).filter((id) => PAPER_IDS.includes(id)).slice(0, 12),
+  })).filter((e) => e.paperIds.length);
+  return { ...found, papersCheck: errands.length ? checkPapers({ errands }) : null };
+}
+
+/**
  * Check each errand's papers against the phone's wallet, and find papers that serve more
  * than one errand. Reads only.
  */

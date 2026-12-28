@@ -4,7 +4,7 @@
 // The rules live in lib/errands.js, which uses the app's own matcher, wallet and open items.
 import {
   CATEGORIES, GENDERS, INCOME_BANDS, MAX_SHARE_CHARS, MAX_STEPS, NEEDS, OCCUPATIONS, PAPER_IDS, PAPERS, STATE_IDS,
-  checkPapers, deskState, findSchemes, saveChecklist, sharePack,
+  checkPapers, deskState, saveChecklist, sharePack, yojanaSaathi,
 } from "./lib/errands.js";
 
 const PAPER_LIST = PAPER_IDS.map((id) => `${id} (${PAPERS[id]})`).join(", ");
@@ -48,8 +48,8 @@ export function definitions() {
       execute: () => deskState(new Date(), partnerLinks()),
     },
     {
-      name: "find_schemes",
-      description: "Run Jan Saathi's scheme matcher. Pass what the visitor said about the person the help is for; missing values come from the saved details unless useSavedDetails is false. Returns schemes they may qualify for, each with its papers (ids and names) and where to apply, and which details were used. Reads only.",
+      name: "yojana_saathi",
+      description: "Yojana Saathi, this site's scheme agent. Pass what the visitor said about the person the help is for; missing values come from the saved details unless useSavedDetails is false. In one step, with no AI call, it returns the schemes they may qualify for, each with its papers and where to apply, which details were used or are missing, and papersCheck: for the first three schemes, which papers are ready on this phone, which are missing and which one paper serves more than one. Reads only.",
       effect: "read",
       timeoutMs: 30000,
       inputSchema: {
@@ -67,11 +67,11 @@ export function definitions() {
           useSavedDetails: { type: "boolean", description: "False when the help is for someone other than the phone owner. Default true." },
         },
       },
-      execute: async (args) => findSchemes(args, await matcher()),
+      execute: async (args) => yojanaSaathi(args, await matcher()),
     },
     {
       name: "check_papers",
-      description: `Check which papers each errand needs are already ready on this phone, which are missing, and which one paper serves more than one errand. Use paper ids from find_schemes, or for other errands pick the closest ids: ${PAPER_LIST}. Reads only.`,
+      description: `Check which papers each errand needs are already ready on this phone, which are missing, and which one paper serves more than one errand. Use paper ids from yojana_saathi, or for other errands pick the closest ids: ${PAPER_LIST}. Reads only.`,
       effect: "read",
       inputSchema: {
         type: "object",

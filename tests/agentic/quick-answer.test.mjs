@@ -102,8 +102,14 @@ test("says when the day's free requests are used up", () => {
 test("the desk lists Yojana Saathi and Property Tax Saathi, and the panel labels Yojana Saathi", async () => {
   const net = JSON.parse(await readFile(new URL("../../public/jan_saathi_errands.network.json", import.meta.url), "utf8"));
   const desk = net.tools.find((t) => t.name === "errands_desk");
-  assert.ok(desk.tools.includes("yojana_saathi"));
+  assert.ok(desk.tools.includes("website_yojana_saathi"));
   assert.ok(desk.tools.includes("https://property-tax-saathi.vercel.app/property_tax_saathi"));
-  assert.ok(net.tools.some((t) => t.name === "yojana_saathi"));
-  assert.equal(net.agent_labels.yojana_saathi.label, "Yojana Saathi");
+  assert.equal(net.agent_labels.website_yojana_saathi.label, "Yojana Saathi");
+});
+
+test("the desk is the only AI agent, so a question takes fewer AI calls", async () => {
+  const net = JSON.parse(await readFile(new URL("../../public/jan_saathi_errands.network.json", import.meta.url), "utf8"));
+  const agents = net.tools.filter((t) => t.instructions);
+  assert.deepEqual(agents.map((t) => t.name), ["errands_desk"]);
+  assert.ok(!net.tools.some((t) => t.name === "yojana_saathi"));
 });

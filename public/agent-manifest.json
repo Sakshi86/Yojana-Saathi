@@ -78,7 +78,7 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_desk_state",
-      "find_schemes",
+      "yojana_saathi",
       "check_papers",
       "save_errand_checklist",
       "share_errand_pack"

@@ -172,15 +172,8 @@ class AgentifiedSiteTest {
    * :return: The tool entry, or undefined when the front agent is not offered it.
    */
   static async tool(loaded, ctx, name) {
-    // The front agent holds most actions; Yojana Saathi holds the scheme finder.
-    let agent = loaded.network.findFrontMan();
-    for (const candidate of ["errands_desk", "yojana_saathi"]) {
-      if ((loaded.network.getAgentSpec(candidate).tools || []).includes(`website_${name}`)) {
-        agent = candidate;
-        break;
-      }
-    }
-    const spec = loaded.network.getAgentSpec(agent);
+    // The front agent holds every action, Yojana Saathi's included.
+    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
     const table = await buildToolTable(ctx, spec, [], null);
     return table.toolByName.get(`website_${name}`);
   }
@@ -456,7 +449,7 @@ class AgentifiedSiteTest {
     }
     assert.ok(instructions.includes("This site cannot apply for a scheme, check an application's status, log in to a government portal"));
     assert.ok(instructions.includes("Never ask for Aadhaar, bank account or other ID numbers."));
-    assert.ok(instructions.includes("give a partner link from website_get_desk_state"));
+    assert.ok(instructions.includes("Property Tax Saathi's link is https://property-tax-saathi.vercel.app/"));
   }
 
   /**
@@ -982,17 +975,20 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * The scheme finder runs the app's own matcher on the app's own scheme list. For a
-   * 62-year-old widow in Delhi with low income it finds the widow pension, with papers.
+   * Yojana Saathi runs the app's own matcher on the app's own scheme list, through the
+   * desk's website tool, with no model call. For a 62-year-old widow in Delhi with low
+   * income it finds the widow pension, with papers, and checks those papers in the same step.
    */
   static async testFindSchemesForTheDemo() {
     const loaded = await AgentifiedSiteTest.load();
     const registry = await AgentifiedSiteTest.registry();
-    const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
-    // The finder is the yojana_saathi agent's tool, so call the action directly.
+    const model = new ScriptedModel([]);
+    const ctx = AgentifiedSiteTest.context(loaded, registry, model, AgentifiedSiteTest.approve);
+    const tool = await AgentifiedSiteTest.tool(loaded, ctx, "yojana_saathi");
+    assert.ok(tool, "The front agent is not offered website_yojana_saathi.");
     const plan = registry.prepare({
       kind: "action",
-      action: AgentifiedSiteTest.ref(registry, "find_schemes"),
+      action: AgentifiedSiteTest.ref(registry, "yojana_saathi"),
       arguments: { state: "delhi", gender: "female", age: 62, incomeBand: "under_1_lakh", needs: ["widow", "senior"], useSavedDetails: false },
     });
     const receipts = await registry.execute(plan, AgentifiedSiteTest.approve, "test-find");
@@ -1002,7 +998,8 @@ class AgentifiedSiteTest {
     assert.ok(ids.includes("ignwps"), `The widow pension is missing from ${ids.join(", ")}.`);
     const widow = result.schemes.find((s) => s.id === "ignwps");
     assert.ok(widow.papers.some((p) => p.id === "widow"));
-    assert.ok(ctx);
+    assert.ok(result.papersCheck && result.papersCheck.errands.length > 0, "Yojana Saathi gave no paper check.");
+    assert.ok(result.papersCheck.toGet.length > 0);
   }
 
   /**
@@ -1075,6 +1072,6 @@ test("a visitor typing in the page's form keeps focus when a consent card appear
 // This one changes the page for good, so it runs last.
 test("an approved share opens the share menu and a closed menu sends nothing", AgentifiedSiteTest.testApprovedIrreversibleCall);
 test("the read gives saved details, ready papers and the partner link", AgentifiedSiteTest.testReadActionGivesDeskState);
-test("the scheme finder finds the widow pension for the demo case", AgentifiedSiteTest.testFindSchemesForTheDemo);
+test("Yojana Saathi finds the widow pension and checks its papers in one step", AgentifiedSiteTest.testFindSchemesForTheDemo);
 test("the paper check finds missing papers and a shared paper", AgentifiedSiteTest.testCheckPapersFindsSharedPapers);
 test("the chat asks for a key only when the site needs one from the visitor", AgentifiedSiteTest.testNeedsKey);
