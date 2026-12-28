@@ -40,6 +40,8 @@ const APPLY = {
   swasthya: t('Swasthya Sathi camp or enrolment centre', 'स्वास्थ्य साथी शिविर या नामांकन केंद्र', L('', 'স্বাস্থ্য সাথী ক্যাম্প বা তালিকাভুক্তি কেন্দ্র', '', '')),
   esamaj: t('e-Samaj Kalyan portal or Mamlatdar office', 'ई-समाज कल्याण पोर्टल या मामलतदार कार्यालय', L('', '', 'ઈ-સમાજ કલ્યાણ પોર્ટલ અથવા મામલતદાર કચેરી', '')),
   sevasindhu: t('Seva Sindhu portal or Grama One / Karnataka One centre', 'सेवा सिंधु पोर्टल या ग्राम वन / कर्नाटक वन केंद्र', L('', '', '', 'ಸೇವಾ ಸಿಂಧು ಪೋರ್ಟಲ್ ಅಥವಾ ಗ್ರಾಮ ಒನ್ / ಕರ್ನಾಟಕ ಒನ್ ಕೇಂದ್ರ')),
+  ayushman: t('Ayushman app or beneficiary.nha.gov.in (help: 14555)', 'आयुष्मान ऐप या beneficiary.nha.gov.in (मदद: 14555)'),
+  vet: t('Government vet hospital or animal husbandry office', 'सरकारी पशु अस्पताल या पशुपालन विभाग कार्यालय'),
   school: t('Your school', 'आपका स्कूल', L('మీ పాఠశాల', 'আপনার স্কুল', 'તમારી શાળા', 'ನಿಮ್ಮ ಶಾಲೆ')),
 };
 
@@ -57,10 +59,14 @@ const SCHEMES = [
     { occ: ['farmer'], min: 18, docs: ['aadhaar', 'bank', 'land', 'photo'], apply: 'bank', value: 3000, tags: ['farmer'], syn: ['kcc'] }),
   S('pmfby', ['PM Fasal Bima Yojana', 'पीएम फसल बीमा योजना'], ['Crop insurance against flood, drought and pests.', 'बाढ़, सूखा और कीड़ों से फसल के नुकसान का बीमा।'],
     { occ: ['farmer'], docs: ['aadhaar', 'bank', 'land'], apply: 'bank', value: 2500, tags: ['farmer'], syn: ['fasal bima'] }),
+  S('livestock-bima', ['Livestock insurance (National Livestock Mission)', 'पशुधन बीमा (राष्ट्रीय पशुधन मिशन)'], ['Insurance if your cow, buffalo, goat, sheep, pig or other animal dies. You pay 15% of the premium and the government pays the rest. Up to 10 cattle units a family (10 goats or sheep count as one).', 'गाय, भैंस, बकरी, भेड़, सूअर या दूसरे पशु की मौत पर बीमा। प्रीमियम का 15% आप देते हैं, बाकी सरकार देती है। हर परिवार के 10 पशु इकाई तक (10 बकरी या भेड़ = एक इकाई)।'],
+    { gate: ['farmer'], docs: ['aadhaar', 'bank', 'photo'], apply: 'vet', value: 2000, tags: ['farmer', 'insurance'], syn: ['pashu bima', 'pashudhan bima', 'livestock insurance', 'cattle insurance', 'animal insurance', 'vet insurance', 'gay bima', 'bhains bima', 'पशु बीमा', 'पशुधन बीमा'] }),
   S('rythu-bharosa', ['Rythu Bharosa (Telangana)', 'रायथु भरोसा (तेलंगाना)'], ['Yearly investment support per acre for farmers in Telangana.', 'तेलंगाना के किसानों को हर साल प्रति एकड़ खेती के लिए मदद।'],
     { states: ['telangana'], occ: ['farmer'], docs: ['aadhaar', 'bank', 'land'], apply: 'block', value: 5000, tags: ['farmer'] }),
   S('pmjay', ['Ayushman Bharat PM-JAY', 'आयुष्मान भारत पीएम-जय'], ['Free hospital treatment up to ₹5 lakh a year for your family.', 'परिवार को हर साल ₹5 लाख तक मुफ़्त अस्पताल इलाज।'],
     { income: 300000, docs: ['aadhaar', 'ration', 'mobile'], apply: 'health', value: 5000, tags: ['health'], syn: ['ayushman card', 'golden card'] }),
+  S('ayushman-vay-vandana', ['Ayushman Vay Vandana card (age 70+)', 'आयुष्मान वय वंदना कार्ड (70+ उम्र)'], ['Free hospital treatment up to ₹5 lakh a year for everyone aged 70 or more, whatever the income. If the family already has an Ayushman card, the elder gets an extra ₹5 lakh.', '70 साल या उससे ज़्यादा उम्र के हर व्यक्ति को, आय चाहे जो हो, साल में ₹5 लाख तक मुफ़्त अस्पताल इलाज। परिवार के पास पहले से आयुष्मान कार्ड है तो बुज़ुर्ग को ₹5 लाख और।'],
+    { min: 70, docs: ['aadhaar', 'mobile'], apply: 'ayushman', value: 15000, tags: ['senior', 'health', 'insurance'], syn: ['vay vandana', 'vaya vandana', 'ayushman vay vandana', 'वय वंदना'] }),
   S('pmmvy', ['PM Matru Vandana Yojana', 'पीएम मातृ वंदना योजना'], ['₹5,000 in parts for a pregnant or nursing mother.', 'गर्भवती या स्तनपान कराने वाली मां को ₹5,000 किस्तों में।'],
     { gender: 'F', min: 19, max: 45, gate: ['pregnant'], docs: ['aadhaar', 'bank', 'preg'], apply: 'anganwadi', value: 5000, tags: ['pregnant'], syn: ['matru vandana'] }),
   S('jsy', ['Janani Suraksha Yojana', 'जननी सुरक्षा योजना'], ['Cash help for giving birth in a government or approved hospital.', 'सरकारी या मान्यता प्राप्त अस्पताल में प्रसव पर नकद मदद।'],

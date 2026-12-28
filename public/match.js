@@ -23,7 +23,8 @@ function matchSchemes(profile, schemes) {
     if (s.max != null && profile.age != null && profile.age > s.max) continue;
     if (s.income != null && profile.incomeMin != null && profile.incomeMin > s.income) continue;
     if (s.occ && profile.occ && !s.occ.includes(profile.occ)) continue;
-    if (s.gate && !s.gate.some((g) => tags.includes(g))) continue;
+    // A gated scheme also shows when the person named it ("pashu bima"), even without the topic.
+    if (s.gate && !s.gate.some((g) => tags.includes(g)) && !hints.includes(s.id)) continue;
 
     const genderOk = !s.gender || s.gender === profile.gender;
     const catKnown = !!profile.cat && profile.cat !== 'skip';

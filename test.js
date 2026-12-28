@@ -142,6 +142,23 @@ assert(o.state == null && o.hints.includes('lakhpati'));
   assert(!idsFor({ state: 'bihar', gender: 'M', age: 65, occ: 'other', tags: ['senior'] }).includes('cheyutha-oap'), 'Telangana pension not shown in Bihar');
   assert(idsFor({ state: 'karnataka', gender: 'F', age: 35, occ: 'homemaker', tags: [] }).includes('gruha-lakshmi'), 'Gruha Lakshmi');
 }
+// Insurance: Ayushman Vay Vandana card for everyone 70+, and livestock insurance
+{
+  const { matchSchemes } = require('./public/match.js');
+  const Parse = require('./public/parse.js');
+  const idsFor = (p) => matchSchemes({ state: 'delhi', gender: 'M', cat: 'skip', ...p }, SCHEMES).map((s) => s.id);
+  const rich = idsFor({ age: 72, incomeMin: 300000, occ: 'other', tags: ['senior'] });
+  assert(rich.includes('ayushman-vay-vandana') && !rich.includes('pmjay'), '70+ above the income cap still gets the Vay Vandana card');
+  assert(!idsFor({ age: 65, incomeMin: 0, occ: 'other', tags: ['senior'] }).includes('ayushman-vay-vandana'), 'Vay Vandana card starts at 70');
+  assert(idsFor({ age: 72, incomeMin: 0, occ: 'other', tags: ['insurance'] }).includes('ayushman-vay-vandana'), 'insurance need shows the Vay Vandana card');
+  const farmer = idsFor({ age: 40, incomeMin: 0, occ: 'farmer', tags: ['insurance'] });
+  assert(farmer.includes('livestock-bima') && farmer.includes('pmjjby'), 'farmer asking for insurance sees livestock insurance');
+  assert(!idsFor({ age: 40, incomeMin: 0, occ: 'business', tags: ['insurance'] }).includes('livestock-bima'), 'livestock insurance hidden for a shopkeeper who did not ask');
+  const said = Parse.extractOpen('mujhe pashu bima chahiye', SCHEMES);
+  assert(said.hints.includes('livestock-bima'), 'pashu bima names livestock insurance');
+  assert(idsFor({ age: 40, incomeMin: 0, occ: 'business', tags: said.tags, hints: said.hints }).includes('livestock-bima'), 'naming it shows it without the farmer topic');
+  assert(Parse.extractOpen('vay vandana card', SCHEMES).hints.includes('ayushman-vay-vandana'), 'vay vandana names the card');
+}
 console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 })();
 
