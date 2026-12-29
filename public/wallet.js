@@ -100,6 +100,8 @@
   }
   const listFiles = (docId) => tx('readonly', (s) => s.index('docId').getAll(docId)).then((a) => (a || []).sort((x, y) => (x.id < y.id ? -1 : 1))).catch(() => []);
   const getFile = (id) => tx('readonly', (s) => s.get(id));
+  // Every saved file, for the Send a paper page.
+  const allFiles = () => tx('readonly', (s) => s.getAll()).then((a) => a || []).catch(() => []);
   function deleteFile(id) {
     return getFile(id).then((rec) => (rec ? tx('readwrite', (s) => s.delete(id)).then(() => { bump(rec.docId, -1); return rec; }) : null));
   }
@@ -274,6 +276,6 @@
   }
 
   const ready = available() ? recount() : Promise.resolve(counts()); // keep the counts honest with what is really stored
-  window.Wallet = { LABELS, GROUPS, label, addLabels, ticks, hasDoc, setTick, fileCount, available, addFile, listFiles, getFile, deleteFile, clearFiles,
+  window.Wallet = { LABELS, GROUPS, label, addLabels, ticks, hasDoc, setTick, fileCount, available, addFile, listFiles, allFiles, getFile, deleteFile, clearFiles,
     recount, ready: () => ready, filesFor, download, checklist, send, view, row, share, MAX_BYTES, MAX_FILES };
 })();

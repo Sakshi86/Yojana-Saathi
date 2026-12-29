@@ -164,3 +164,25 @@ console.log('All tests passed (' + SCHEMES.length + ' schemes).');
 
 // Document fetch and application packs (benefits/).
 require('./benefits/test').catch((e) => { console.error(e); process.exit(1); });
+
+// Send a paper: only partner sites may ask, and only the picked kind of file is offered.
+{
+  const D = require('./public/doc-share-core.js');
+  assert.strictEqual(D.partnerName('https://property-tax-saathi.vercel.app', 'https://yojana-saathi-rho.vercel.app'), 'Property Tax Saathi');
+  assert.strictEqual(D.partnerName('https://evil.example', 'https://yojana-saathi-rho.vercel.app'), null, 'unknown sites may not ask');
+  assert.strictEqual(D.partnerName('http://localhost:3200', 'https://yojana-saathi-rho.vercel.app'), null, 'local sites may not ask the live page');
+  assert.strictEqual(D.partnerName('http://localhost:3200', 'http://localhost:3300'), 'Local test site');
+  assert.strictEqual(D.cleanRequest({ type: 'other' }), null);
+  const req = D.cleanRequest({ type: 'jansaathi:request', want: ['proptax', 'Bad Id!', 'deed'], accept: 'image', purpose: 'to read <b>a</b> receipt' });
+  assert.deepStrictEqual(req.want, ['proptax', 'deed']);
+  assert(!/[<>]/.test(req.purpose), 'purpose is plain text');
+  const files = [
+    { id: 'a', docId: 'aadhaar', type: 'image/jpeg' },
+    { id: 'b', docId: 'deed', type: 'application/pdf' },
+    { id: 'c', docId: 'deed', type: 'image/png' },
+    { id: 'd', docId: 'proptax', type: 'image/jpeg' },
+  ];
+  assert.deepStrictEqual(D.offerList(files, req).map((f) => f.id), ['d', 'c', 'a'], 'asked-for photos first, no PDFs');
+  assert.deepStrictEqual(D.offerList(files, { want: [], accept: 'any' }).length, 4);
+}
+console.log('Send a paper checks passed');
