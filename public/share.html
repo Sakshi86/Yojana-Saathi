@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap">
+  <title>कागज़ भेजें · Send a paper · Jan Saathi</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="saathi.css">
+  <style>
+    .share-who{background:#eef2ff;border:1px solid #c7d2fe;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+    .share-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+    .share-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e4e7f0;border-radius:16px;padding:12px 14px}
+    .share-list .what{display:grid;gap:2px}.share-list .what small{color:#5b6478}
+    .share-list button{flex:none}
+    .share-done{font-weight:700}
+    .share-actions{display:grid;gap:10px;margin-top:16px}.share-actions .btn{width:100%;text-align:center;box-sizing:border-box}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hrow"><div class="brand"><h1>कागज़ भेजें · Send a paper</h1></div></div>
+      <p>अपने जन साथी कागज़ों में से एक फ़ाइल चुनें · Pick one file from your Jan Saathi documents.</p>
+    </header>
+    <main class="hub">
+      <p id="who" class="share-who">रुकिए… · Waiting for the site that opened this page…</p>
+      <ul id="list" class="share-list"></ul>
+      <p id="msg" class="note" aria-live="polite"></p>
+      <div class="share-actions">
+        <button id="cancel" class="btn" type="button">रद्द करें · Cancel</button>
+        <a class="btn golink" href="/profile.html" id="addmore">कागज़ जोड़ें · Add papers in My details</a>
+      </div>
+      <p class="note hubnote">🔒 फ़ाइल सीधे आपके फ़ोन से उस साइट को जाती है, किसी सर्वर से नहीं · The file goes straight from this phone to that site, through no server. Only the file you pick is sent.</p>
+    </main>
+  </div>
+  <script src="wallet.js"></script>
+  <script src="doc-share-core.js"></script>
+  <script src="share.js"></script>
+</body>
+</html>
