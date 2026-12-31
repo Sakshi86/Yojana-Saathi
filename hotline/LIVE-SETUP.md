@@ -87,3 +87,20 @@ After judging, release the number in Twilio, delete the Render service, and turn
 - The call connects and hangs up at once: the account is probably still on trial (no Conversation Relay).
 - The server log shows "bad signature": the Auth Token on the server doesn't match the Twilio account that owns the number.
 - The log shows "Claude turn failed": the Anthropic key is wrong or out of credit. Callers are moved to the fixed questions, so calls keep working.
+
+## Test call without dialling the US ("call me")
+
+The hotline can ring your own phone, so a test call costs nothing on your phone bill (it uses your Twilio credit).
+
+1. In Twilio, open **Voice > Settings > Geo permissions** and make sure **India** is switched on, then Save.
+2. In Render, open the hotline service > **Environment** and add:
+   - `TWILIO_ACCOUNT_SID`: the Account SID from the Twilio Console home page (starts with AC)
+   - `TWILIO_AUTH_TOKEN`: the Auth Token from the same page (also turns on the signature check)
+   - `TWILIO_NUMBER`: the hotline number, like `+12767884709`
+   - `CALL_ME_TO`: your phone with the country code, like `+9198...`
+   - `CALL_ME_KEY`: any word only you know
+   Save; Render restarts the server.
+3. Open https://YOUR-APP.onrender.com/voice/health and wait for `"callMe":true`.
+4. Open https://YOUR-APP.onrender.com/voice/call-me, type your key and press **Call me**. Your phone rings within seconds.
+
+It only ever rings `CALL_ME_TO`, at most once a minute.

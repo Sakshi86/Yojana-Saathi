@@ -4,6 +4,7 @@
 //                      the call to Conversation Relay (Twilio does the speech-to-text and text-to-speech).
 //   WS   /relay        Conversation Relay sends what the caller said and pressed; we send back what to say.
 //   POST /voice/done   Twilio calls this when the conversation ends; we hang up.
+//   /voice/call-me     the hotline rings your own phone (see callme.js), for a test call without dialling the US.
 //   Everything else    the Yojana Saathi website, served by ../server.js, so one process runs both.
 //
 // Run: node hotline/server.js   (Node 18+). Settings are in .env.example. With ANTHROPIC_API_KEY set
@@ -14,6 +15,7 @@ const crypto = require('crypto');
 const { accept, refuse } = require('./ws');
 const { Call } = require('./flow');
 const { AiCall, makeClient, MODEL } = require('./claude');
+const callMe = require('./callme');
 const { LANG_CODES } = require('./phrases');
 const { SCHEMES, DOCS, APPLY } = require('../data/schemes');
 const web = require('../server'); // the website's server; we reuse its request handler
@@ -194,9 +196,12 @@ const server = http.createServer(async (req, res) => {
       if (params.SessionStatus === 'failed') console.error('Conversation Relay failed:', params.ErrorCode, params.ErrorMessage);
       return res.end('<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>');
     }
+    if ((req.method === 'GET' || req.method === 'POST') && path === '/voice/call-me') {
+      return await callMe.handle(req, res, { base: baseUrl(req), readForm });
+    }
     if (req.method === 'GET' && path === '/voice/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ ok: true, languages: LANGS, signatureCheck: !!process.env.TWILIO_AUTH_TOKEN, claude: CLIENT ? MODEL : false }));
+      return res.end(JSON.stringify({ ok: true, languages: LANGS, signatureCheck: !!process.env.TWILIO_AUTH_TOKEN, callMe: callMe.ready(), claude: CLIENT ? MODEL : false }));
     }
   } catch (e) {
     res.writeHead(400); return res.end('Bad request');
