@@ -199,6 +199,31 @@ async function serverTests() {
   const doneSig = signature('test-token', 'https://hotline.example.org/voice/done', { SessionStatus: 'ended' });
   r = await fetch(local + '/voice/done', { method: 'POST', body: 'SessionStatus=ended', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Twilio-Signature': doneSig } });
   assert(/<Hangup\/>/.test(await r.text())); n++; console.log('ok - /voice/done hangs up');
+
+  // "Call me": off until set up, needs the key, rings only CALL_ME_TO through Twilio's API.
+  const http = require('http');
+  const seen = [];
+  const api = http.createServer((q, s2) => { let d = ''; q.on('data', (c) => { d += c; }); q.on('end', () => { seen.push({ url: q.url, auth: q.headers.authorization, form: Object.fromEntries(new URLSearchParams(d)) }); s2.writeHead(201, { 'Content-Type': 'application/json' }); s2.end('{"sid":"CA00000000000000000000000000call"}'); }); });
+  await new Promise((res2) => api.listen(0, '127.0.0.1', res2));
+  r = await fetch(local + '/voice/call-me', { method: 'POST', body: 'key=x', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  assert.strictEqual(r.status, 503); n++; console.log('ok - call me is off until set up');
+  Object.assign(process.env, { TWILIO_ACCOUNT_SID: 'ACtest', TWILIO_NUMBER: '+12765550100', CALL_ME_TO: '+919800000000', CALL_ME_KEY: 'mango', TWILIO_API_BASE: `http://127.0.0.1:${api.address().port}` });
+  r = await fetch(local + '/voice/call-me');
+  assert(r.status === 200 && /Call me<\/button>/.test(await r.text())); n++; console.log('ok - call me page shows');
+  r = await fetch(local + '/voice/call-me', { method: 'POST', body: 'key=wrong&To=%2B15550000000', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  assert.strictEqual(r.status, 403); assert.strictEqual(seen.length, 0); n++; console.log('ok - wrong key places no call');
+  r = await fetch(local + '/voice/call-me', { method: 'POST', body: 'key=mango&To=%2B15550000000', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(seen.length, 1);
+  assert.strictEqual(seen[0].url, '/2010-04-01/Accounts/ACtest/Calls.json');
+  assert.strictEqual(seen[0].form.To, '+919800000000', 'rings only CALL_ME_TO, never a number from the request');
+  assert.strictEqual(seen[0].form.From, '+12765550100');
+  assert.strictEqual(seen[0].form.Url, 'https://hotline.example.org/voice');
+  assert.strictEqual(seen[0].auth, 'Basic ' + Buffer.from('ACtest:test-token').toString('base64'));
+  n++; console.log('ok - right key rings your phone with the hotline call');
+  r = await fetch(local + '/voice/call-me', { method: 'POST', body: 'key=mango', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  assert.strictEqual(r.status, 429); assert.strictEqual(seen.length, 1); n++; console.log('ok - at most one call a minute');
+  api.close();
   server.close();
 }
 

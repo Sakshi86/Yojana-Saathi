@@ -16,3 +16,12 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Optional "call me" test page at /voice/call-me (see hotline/callme.js).
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_NUMBER
+        sync: false
+      - key: CALL_ME_TO
+        sync: false
+      - key: CALL_ME_KEY
+        sync: false
