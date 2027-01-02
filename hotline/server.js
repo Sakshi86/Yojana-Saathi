@@ -5,6 +5,7 @@
 //   WS   /relay        Conversation Relay sends what the caller said and pressed; we send back what to say.
 //   POST /voice/done   Twilio calls this when the conversation ends; we hang up.
 //   /voice/call-me     the hotline rings your own phone (see callme.js), for a test call without dialling the US.
+//   On start-up        with the Twilio settings in, it points the number at /voice itself (see linknumber.js).
 //   Everything else    the Yojana Saathi website, served by ../server.js, so one process runs both.
 //
 // Run: node hotline/server.js   (Node 18+). Settings are in .env.example. With ANTHROPIC_API_KEY set
@@ -16,6 +17,7 @@ const { accept, refuse } = require('./ws');
 const { Call } = require('./flow');
 const { AiCall, makeClient, MODEL } = require('./claude');
 const callMe = require('./callme');
+const linkNumber = require('./linknumber');
 const { LANG_CODES } = require('./phrases');
 const { SCHEMES, DOCS, APPLY } = require('../data/schemes');
 const web = require('../server'); // the website's server; we reuse its request handler
@@ -40,11 +42,15 @@ const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => ` ${k}="${xml(v)}"`).join('');
 
 // The address Twilio uses to reach us. Behind a host's proxy the Host header is the public name.
-function baseUrl(req) {
-  // PUBLIC_URL wins; Render (RENDER_EXTERNAL_URL) and Koyeb (KOYEB_PUBLIC_DOMAIN) set theirs automatically.
+// PUBLIC_URL wins; Render (RENDER_EXTERNAL_URL) and Koyeb (KOYEB_PUBLIC_DOMAIN) set theirs automatically.
+function fixedBase() {
   const koyeb = process.env.KOYEB_PUBLIC_DOMAIN && `https://${process.env.KOYEB_PUBLIC_DOMAIN}`;
   const fixed = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || koyeb;
-  if (fixed) return fixed.replace(/\/+$/, '');
+  return fixed ? fixed.replace(/\/+$/, '') : '';
+}
+function baseUrl(req) {
+  const fixed = fixedBase();
+  if (fixed) return fixed;
   const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
   return `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
 }
@@ -201,7 +207,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && path === '/voice/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ ok: true, languages: LANGS, signatureCheck: !!process.env.TWILIO_AUTH_TOKEN, callMe: callMe.ready(), claude: CLIENT ? MODEL : false }));
+      return res.end(JSON.stringify({ ok: true, languages: LANGS, signatureCheck: !!process.env.TWILIO_AUTH_TOKEN, callMe: callMe.ready(), number: linkNumber.state(), claude: CLIENT ? MODEL : false }));
     }
   } catch (e) {
     res.writeHead(400); return res.end('Bad request');
@@ -218,6 +224,8 @@ server.on('upgrade', (req, sock) => {
 
 if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => console.log(`Yojana Saathi hotline on http://localhost:${PORT} (Twilio webhook: /voice, relay: /relay). Languages: ${LANGS.join(', ')}. Answered by: ${CLIENT ? MODEL : 'the fixed question flow'}`));
+  // Point the Twilio number's "A call comes in" at /voice (see linknumber.js).
+  linkNumber.link(fixedBase());
 }
 
-module.exports = { server, twiml, signature, handleRelay };
+module.exports = { server, twiml, signature, handleRelay, linkNumber };

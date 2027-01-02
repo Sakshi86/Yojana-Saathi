@@ -70,8 +70,13 @@ With Claude, callers can speak freely after picking a language instead of answer
 - If the key is missing, wrong or out of credit, calls still work: the hotline falls back to the fixed questions. The API's server-side fallback is on, so if the model declines a request another Claude model answers instead.
 
 ### 6. Point the number at the server
-- Console: Phone Numbers, Manage, Active numbers, your number, **Voice configuration**.
-- "A call comes in": **Webhook**, `https://YOUR-APP.onrender.com/voice`, **HTTP POST**. Save.
+The server does this itself. In Render, open the service, then **Environment**, and add `TWILIO_ACCOUNT_SID`
+(the Account SID on the Twilio Console home page, starts with AC), `TWILIO_AUTH_TOKEN` and `TWILIO_NUMBER`
+(the hotline number, like `+12767884709`). Save; Render restarts, and on start-up the server sets the number's
+"A call comes in" to `https://YOUR-APP.onrender.com/voice` with POST through Twilio's API (see `linknumber.js`).
+Open `/voice/health` and check it shows `"number":"linked"`. If it shows something else, it says why
+(for example `Twilio refused the SID or token`). To do it by hand instead, set `LINK_NUMBER=off`, then in the
+Console open the number's voice configuration: method **Webhook**, URL `https://YOUR-APP.onrender.com/voice`, **HTTP POST**, Save.
 
 ### 7. Test call
 Call the number, pick Hindi or English, and answer the questions. In Render's **Logs** you see one line per call
@@ -100,7 +105,7 @@ The hotline can ring your own phone, so a test call costs nothing on your phone 
    - `CALL_ME_TO`: your phone with the country code, like `+9198...`
    - `CALL_ME_KEY`: any word only you know
    Save; Render restarts the server.
-3. Open https://YOUR-APP.onrender.com/voice/health and wait for `"callMe":true`.
+3. Open https://YOUR-APP.onrender.com/voice/health and wait for `"callMe":true` and `"number":"linked"`.
 4. Open https://YOUR-APP.onrender.com/voice/call-me, type your key and press **Call me**. Your phone rings within seconds.
 
 It only ever rings `CALL_ME_TO`, at most once a minute.
