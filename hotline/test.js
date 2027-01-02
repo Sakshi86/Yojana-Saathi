@@ -224,6 +224,38 @@ async function serverTests() {
   r = await fetch(local + '/voice/call-me', { method: 'POST', body: 'key=mango', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
   assert.strictEqual(r.status, 429); assert.strictEqual(seen.length, 1); n++; console.log('ok - at most one call a minute');
   api.close();
+
+  // Link number: points the number's "A call comes in" at /voice through Twilio's API, only when needed.
+  const { linkNumber } = require('./server');
+  const nums = { voice_url: '', voice_method: 'GET', voice_application_sid: 'APold', trunk_sid: null };
+  const calls = [];
+  const napi = http.createServer((q, s2) => { let d = ''; q.on('data', (c) => { d += c; }); q.on('end', () => {
+    calls.push({ method: q.method, url: q.url, auth: q.headers.authorization, form: Object.fromEntries(new URLSearchParams(d)) });
+    s2.writeHead(200, { 'Content-Type': 'application/json' });
+    if (q.method === 'GET') return s2.end(JSON.stringify({ incoming_phone_numbers: q.url.includes(encodeURIComponent('+12765550100')) ? [{ sid: 'PNtest', ...nums }] : [] }));
+    Object.assign(nums, { voice_url: calls[calls.length - 1].form.VoiceUrl, voice_method: calls[calls.length - 1].form.VoiceMethod, voice_application_sid: 'VoiceApplicationSid' in calls[calls.length - 1].form ? calls[calls.length - 1].form.VoiceApplicationSid : nums.voice_application_sid });
+    s2.end('{}'); }); });
+  await new Promise((res2) => napi.listen(0, '127.0.0.1', res2));
+  process.env.TWILIO_API_BASE = `http://127.0.0.1:${napi.address().port}`;
+  assert.strictEqual(await linkNumber.link('http://localhost:3000'), 'no public address'); assert.strictEqual(calls.length, 0);
+  n++; console.log('ok - link number does nothing without a public https address');
+  assert.strictEqual(await linkNumber.link('https://hotline.example.org'), 'linked');
+  assert.strictEqual(calls.length, 2);
+  assert.strictEqual(calls[0].url, '/2010-04-01/Accounts/ACtest/IncomingPhoneNumbers.json?PhoneNumber=%2B12765550100');
+  assert.strictEqual(calls[1].url, '/2010-04-01/Accounts/ACtest/IncomingPhoneNumbers/PNtest.json');
+  assert.deepStrictEqual(calls[1].form, { VoiceUrl: 'https://hotline.example.org/voice', VoiceMethod: 'POST', VoiceApplicationSid: '' });
+  assert.strictEqual(calls[1].auth, 'Basic ' + Buffer.from('ACtest:test-token').toString('base64'));
+  n++; console.log('ok - link number sets "A call comes in" to /voice with POST');
+  assert.strictEqual(await linkNumber.link('https://hotline.example.org/'), 'linked'); assert.strictEqual(calls.length, 3, 'no change when already linked');
+  n++; console.log('ok - link number changes nothing when already linked');
+  r = await fetch(local + '/voice/health'); assert.strictEqual((await r.json()).number, 'linked');
+  n++; console.log('ok - health shows the number is linked');
+  process.env.TWILIO_NUMBER = '+12765550199';
+  assert(/not found/.test(await linkNumber.link('https://hotline.example.org'))); n++; console.log('ok - link number reports a number not in the account');
+  process.env.LINK_NUMBER = 'off';
+  assert.strictEqual(await linkNumber.link('https://hotline.example.org'), 'off'); delete process.env.LINK_NUMBER; process.env.TWILIO_NUMBER = '+12765550100';
+  n++; console.log('ok - LINK_NUMBER=off turns it off');
+  napi.close();
   server.close();
 }
 
